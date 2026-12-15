@@ -1,0 +1,226 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { companies, leadership, earlier, capabilities } from '../data/experience';
+import { site } from '../data/site';
+import heroBg from '../assets/images/second_collins/Gearbox.jpg';
+
+const stats = [
+  { value: '3', label: 'Professional engineering roles' },
+  { value: '≈95%', label: 'Manual test-data processing removed by automation' },
+  { value: '20+', label: 'Engineering change requests completed' },
+  { value: '10-yr', label: 'Root-cause investigation contributed to' },
+];
+---
+<Base title="Experience" description="Professional experience of Bryce Quinton: flight test analysis engineer at Boeing, and structural dynamics and project engineering co-ops at Collins Aerospace.">
+  <header class="page-hero">
+    <div class="bg" aria-hidden="true"><Image src={heroBg} alt="" widths={[800, 1400]} sizes="100vw" loading="eager" /></div>
+    <div class="container">
+      <span class="eyebrow">Experience</span>
+      <h1>Engineering in the real world</h1>
+      <p class="lead">
+        From jet engine accessories on the factory floor to aircraft in flight test. Here’s the work I’ve done and what
+        it taught me, kept to what can be shared publicly.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href={site.resume} target="_blank" rel="noopener">Download Resume <Icon name="download" size={16} /></a>
+        <a class="btn" href="/contact/">Get in touch <Icon name="arrow-right" size={16} /></a>
+      </div>
+    </div>
+  </header>
+
+  <section class="section-tight" aria-label="Highlights">
+    <div class="container">
+      <ul class="stats" data-reveal>
+        {stats.map((s) => <li><span class="v">{s.value}</span><span class="l">{s.label}</span></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section xp" aria-labelledby="xp-title">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <div><span class="eyebrow">Career</span><h2 id="xp-title" class="h2">Where I’ve worked</h2></div>
+      </div>
+
+      <ol class="xp-list">
+        {companies.map((c) => (
+          <li class="xp-item" id={c.id} data-reveal>
+            <div class="rail" aria-hidden="true"><span class:list={['node', { now: c.current }]}></span></div>
+            <article class="company card">
+              <header class="company-head">
+                <span class="mark" style={`--c:${c.markColor}`} aria-hidden="true">{c.mark}</span>
+                <div class="company-title">
+                  <h3>{c.name}</h3>
+                  <p class="muted">{[c.location, c.dates].filter(Boolean).join(' · ')}</p>
+                </div>
+                {c.current && <span class="pill pill-dot is-ongoing">Current</span>}
+              </header>
+              <p class="tagline">{c.tagline}</p>
+
+              {c.focus && (
+                <ul class="focus" aria-label="Focus areas">
+                  {c.focus.map((f) => <li><Icon name={f.icon} size={18} />{f.label}</li>)}
+                </ul>
+              )}
+
+              <div class="roles">
+                {c.roles.map((r, i) => (
+                  <details class="role" open={i === 0}>
+                    <summary>
+                      <span>
+                        <strong>{r.title}</strong>
+                        <span class="muted">{r.dates}</span>
+                      </span>
+                      <Icon name="chevron" size={20} class="chev" />
+                    </summary>
+                    <div class="role-body">
+                      <p>{r.summary}</p>
+                      <ul class="hl">{r.highlights.map((h) => <li>{h}</li>)}</ul>
+                      <ul class="tags" aria-label="Skills">{r.skills.map((s) => <li class="tag">{s}</li>)}</ul>
+                    </div>
+                  </details>
+                ))}
+              </div>
+
+              {c.photos && (
+                <div class="photos">
+                  {c.photos.map((ph) => (
+                    <figure>
+                      <Image src={ph.src} alt={ph.alt} widths={[320, 520]} sizes="(min-width: 900px) 260px, 33vw" loading="lazy" />
+                      <figcaption>{ph.caption}</figcaption>
+                    </figure>
+                  ))}
+                </div>
+              )}
+
+              {(c.note || c.project) && (
+                <footer class="company-foot">
+                  {c.note && <p class="muted note"><Icon name="lock" size={14} /> {c.note}</p>}
+                  {c.project && <a class="link-arrow" href={`/projects/${c.project}/`}>Project detail <Icon name="arrow-right" size={16} /></a>}
+                </footer>
+              )}
+            </article>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section caps" aria-labelledby="caps-title">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <div><span class="eyebrow">Toolkit</span><h2 id="caps-title" class="h2">Technical capabilities</h2>
+          <p>The methods and tools I use most, across work, school and personal projects.</p></div>
+      </div>
+      <div class="caps-grid">
+        {capabilities.map((c, i) => (
+          <div class="cap card card-pad card-hover" data-reveal style={`--d:${(i % 3) * 80}ms`}>
+            <span class="icon-badge"><Icon name={c.icon} /></span>
+            <h3>{c.title}</h3>
+            <ul>{c.items.map((x) => <li>{x}</li>)}</ul>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight lead-sec" aria-labelledby="lead-title">
+    <div class="container lead-grid">
+      <div data-reveal>
+        <span class="eyebrow">Beyond the job</span>
+        <h2 id="lead-title" class="h2">Leadership & commitments</h2>
+        <ul class="lead-list">
+          {leadership.map((l) => (
+            <li>
+              {l.href ? <a href={l.href}><strong>{l.title}</strong></a> : <strong>{l.title}</strong>}
+              <span class="muted">{l.org} · {l.dates}</span>
+              <p>{l.text}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div data-reveal style="--d:100ms">
+        <span class="eyebrow">Earlier</span>
+        <h2 class="h2">Where the work ethic came from</h2>
+        <ul class="lead-list">
+          {earlier.map((e) => <li><strong>{e.title}</strong><span class="muted">{e.org} · {e.dates}</span></li>)}
+        </ul>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 0.8rem; margin-top: 2rem; }
+  .stats { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+  .stats li { background: var(--bg-2); padding: 1.4rem 1.5rem; display: flex; flex-direction: column; gap: 0.3rem; }
+  .stats .v { font-family: var(--font-serif); font-size: var(--step-3); line-height: 1; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .stats .l { color: var(--muted); font-size: 0.88rem; }
+  @media (max-width: 800px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+
+  .xp-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 2rem; }
+  .xp-item { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 1.25rem; scroll-margin-top: calc(var(--nav-h) + 1rem); }
+  .rail { position: relative; display: flex; justify-content: center; }
+  .rail::before { content: ''; position: absolute; top: 0; bottom: -2rem; width: 2px; background: linear-gradient(var(--violet), var(--border)); }
+  .xp-item:last-child .rail::before { bottom: 0; background: linear-gradient(var(--violet), transparent); }
+  .node { position: relative; margin-top: 2.1rem; width: 14px; height: 14px; border-radius: 50%; background: var(--violet); box-shadow: 0 0 0 5px rgb(157 123 255 / 0.2); }
+  .node.now { background: var(--pink); box-shadow: 0 0 0 5px rgb(242 154 196 / 0.25), 0 0 20px var(--pink); }
+
+  .company { padding: clamp(1.3rem, 3vw, 2.2rem); }
+  .company-head { display: flex; align-items: center; gap: 1rem; }
+  .mark { width: 56px; height: 56px; border-radius: 14px; display: grid; place-items: center; flex: none; background: var(--c); color: #fff; font-family: var(--font-serif); font-weight: 600; font-size: 1.6rem; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.15); }
+  .company-title { flex: 1; }
+  .company-title h3 { font-family: var(--font-serif); font-size: var(--step-2); margin: 0; }
+  .company-title p { margin: 0.1rem 0 0; font-size: 0.92rem; }
+  .tagline { color: var(--text-2); margin: 1.1rem 0 1.2rem; max-width: 70ch; }
+  .focus { list-style: none; padding: 0; margin: 0 0 1.4rem; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .focus li { display: inline-flex; gap: 0.5rem; align-items: center; padding: 0.45rem 0.8rem; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border); font-size: 0.86rem; color: var(--text-2); }
+  .focus :global(svg) { color: var(--orchid); }
+
+  .roles { display: grid; gap: 0.7rem; }
+  .role { border: 1px solid var(--border); border-radius: 14px; background: rgb(0 0 0 / 0.15); }
+  .role summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 1.2rem; }
+  .role summary::-webkit-details-marker { display: none; }
+  .role summary > span { display: flex; flex-wrap: wrap; gap: 0.2rem 1rem; align-items: baseline; }
+  .role summary .muted { font-size: 0.88rem; }
+  .role :global(.chev) { transition: transform 0.3s var(--ease); color: var(--muted); flex: none; }
+  .role[open] :global(.chev) { transform: rotate(180deg); }
+  .role summary:hover strong { color: #fff; }
+  .role-body { padding: 0 1.2rem 1.2rem; color: var(--text-2); }
+  .role-body > p { margin-bottom: 0.7rem; }
+  .hl { margin: 0 0 1rem; padding-left: 1.1em; }
+  .hl li + li { margin-top: 0.45rem; }
+  .hl li::marker { color: var(--orchid); }
+
+  .photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.8rem; margin-top: 1.4rem; }
+  .photos figure { margin: 0; }
+  .photos :global(img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 12px; border: 1px solid var(--border); }
+  .photos figcaption { font-size: 0.8rem; color: var(--muted); margin-top: 0.4rem; }
+  .company-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; margin-top: 1.4rem; padding-top: 1.2rem; border-top: 1px solid var(--border); }
+  .note { display: flex; gap: 0.5rem; align-items: flex-start; font-size: 0.84rem; margin: 0; max-width: 70ch; }
+  .note :global(svg) { margin-top: 0.25rem; flex: none; }
+  @media (max-width: 640px) {
+    .xp-item { grid-template-columns: 1fr; }
+    .rail { display: none; }
+    .photos { grid-template-columns: 1fr 1fr; }
+  }
+
+  .caps { background: var(--bg-2); border-block: 1px solid var(--border); }
+  .caps-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 1rem; }
+  .cap h3 { font-size: 1.1rem; font-weight: 600; margin: 1rem 0 0.6rem; }
+  .cap ul { margin: 0; padding-left: 1.1em; color: var(--text-2); font-size: 0.93rem; }
+  .cap li::marker { color: var(--orchid); }
+
+  .lead-sec { padding-block: clamp(3.5rem, 7vw, 5.5rem); }
+  .lead-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: clamp(2rem, 6vw, 5rem); }
+  .lead-grid .h2 { font-size: var(--step-2); margin-bottom: 1.4rem; }
+  .lead-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 1.2rem; }
+  .lead-list li { display: flex; flex-direction: column; gap: 0.15rem; padding-bottom: 1.2rem; border-bottom: 1px solid var(--border); }
+  .lead-list a { text-decoration: none; }
+  .lead-list a:hover strong { text-decoration: underline; text-decoration-color: var(--orchid); }
+  .lead-list .muted { font-size: 0.88rem; }
+  .lead-list p { margin: 0.4rem 0 0; color: var(--text-2); font-size: 0.94rem; }
+  @media (max-width: 800px) { .lead-grid { grid-template-columns: 1fr; } }
+</style>

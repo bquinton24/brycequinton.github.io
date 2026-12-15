@@ -1,0 +1,99 @@
+---
+import Icon from './Icon.astro';
+import { journey } from '../data/journey';
+const label = { past: 'Completed', now: 'Current', next: 'Upcoming', goal: 'Long-term goal' } as const;
+---
+<div class="timeline" data-timeline>
+  <div class="track" aria-hidden="true"><span class="fill"></span></div>
+  <ol>
+    {journey.map((m, i) => {
+      const Tag = m.href ? 'a' : 'div';
+      return (
+        <li class:list={['ms', `is-${m.state}`]} style={`--i:${i}`}>
+          <Tag class="ms-inner" href={m.href}>
+            <span class="icon-badge"><Icon name={m.icon} /></span>
+            <span class="dot" aria-hidden="true"></span>
+            <span class="ms-text">
+              <span class="when">{m.when}<span class="sr-only"> ({label[m.state]})</span></span>
+              <span class="title">{m.title}</span>
+              <span class="org">{m.org}</span>
+              <span class="detail">{m.detail}</span>
+            </span>
+          </Tag>
+        </li>
+      );
+    })}
+  </ol>
+</div>
+
+<style>
+  .timeline { position: relative; --dot-y: 84px; }
+  ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, 1fr); gap: 1rem; position: relative; }
+  .track { position: absolute; left: 0; right: 0; top: var(--dot-y); height: 2px; background: rgb(255 255 255 / 0.08); border-radius: 2px; }
+  .track::after {
+    content: ''; position: absolute; right: -2px; top: 50%; width: 10px; height: 10px; border: solid var(--peach);
+    border-width: 2px 2px 0 0; transform: translateY(-50%) rotate(45deg); opacity: 0.85;
+  }
+  .fill {
+    position: absolute; inset: 0; border-radius: 2px; background: var(--grad);
+    transform: scaleX(var(--progress, 1)); transform-origin: left; transition: transform 1.8s var(--ease);
+    box-shadow: 0 0 18px rgb(197 140 245 / 0.5);
+  }
+  :global(.js) .timeline:not(.is-drawn) .fill { --progress: 0; }
+
+  .ms-inner { display: flex; flex-direction: column; align-items: flex-start; gap: 0; text-decoration: none; color: inherit; height: 100%; border-radius: 12px; }
+  a.ms-inner:hover .title { color: #fff; text-decoration: underline; text-decoration-color: var(--orchid); text-underline-offset: 4px; }
+  a.ms-inner:hover .icon-badge { border-color: var(--orchid); transform: translateY(-3px); }
+  .icon-badge { width: 52px; height: 52px; transition: transform 0.35s var(--ease), border-color 0.3s; }
+  .dot {
+    width: 14px; height: 14px; border-radius: 50%; margin: calc(var(--dot-y) - 52px - 7px) 0 0 19px;
+    background: var(--violet); box-shadow: 0 0 0 4px rgb(157 123 255 / 0.25); position: relative; z-index: 1;
+  }
+  .is-now .dot { background: var(--pink); box-shadow: 0 0 0 4px rgb(242 154 196 / 0.3); }
+  .is-next .dot { background: var(--bg); border: 2px solid var(--peach); box-shadow: 0 0 0 4px rgb(247 181 138 / 0.15); }
+  .is-goal .dot { background: var(--peach); box-shadow: 0 0 0 4px rgb(247 181 138 / 0.25), 0 0 20px var(--peach); }
+  @media (prefers-reduced-motion: no-preference) {
+    .is-now .dot::after {
+      content: ''; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid var(--pink);
+      animation: ping 2.2s var(--ease) infinite;
+    }
+  }
+  @keyframes ping { 0% { transform: scale(1); opacity: 0.9; } 80%, 100% { transform: scale(2.6); opacity: 0; } }
+
+  .ms-text { display: flex; flex-direction: column; gap: 0.15rem; margin-top: 1.1rem; }
+  .when { font-size: 0.86rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .is-now .when { color: var(--pink); }
+  .is-next .when, .is-goal .when { color: var(--peach); }
+  .title { font-weight: 600; font-size: 1.02rem; line-height: 1.3; margin-top: 0.15rem; }
+  .org { color: var(--text-2); font-size: 0.92rem; }
+  .detail { color: var(--muted); font-size: 0.84rem; line-height: 1.5; margin-top: 0.5rem; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .timeline .ms { opacity: 0; transform: translateY(14px); transition: opacity 0.7s var(--ease), transform 0.7s var(--ease); transition-delay: calc(var(--i) * 140ms + 150ms); }
+    :global(.js) .timeline.is-drawn .ms { opacity: 1; transform: none; }
+  }
+
+  /* vertical timeline on smaller screens */
+  @media (max-width: 1040px) {
+    ol { grid-template-columns: 1fr; gap: 1.6rem; padding-left: 0; }
+    .track { left: 25px; right: auto; top: 26px; bottom: 26px; width: 2px; height: auto; }
+    .track::after { display: none; }
+    .fill { transform: scaleY(var(--progress, 1)); transform-origin: top; }
+    .ms-inner { flex-direction: row; align-items: flex-start; gap: 1.1rem; }
+    .dot { display: none; }
+    .ms-text { margin-top: 0.2rem; }
+    .icon-badge { position: relative; z-index: 1; background: var(--bg-2); }
+    .is-now .icon-badge { border-color: var(--pink); }
+    .is-next .icon-badge, .is-goal .icon-badge { border-color: rgb(247 181 138 / 0.6); }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-timeline]').forEach((tl) => {
+    if (!('IntersectionObserver' in window)) return tl.classList.add('is-drawn');
+    const io = new IntersectionObserver((es) => {
+      if (es.some((e) => e.isIntersecting)) { tl.classList.add('is-drawn'); io.disconnect(); }
+    }, { threshold: 0.25 });
+    io.observe(tl);
+  });
+</script>

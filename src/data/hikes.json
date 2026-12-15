@@ -1,0 +1,50 @@
+{
+  "$comment": "Hikes & adventures shown on the Fitness map. Add an entry to publish it. Only record real trips; leave unknown stats as null and they will show as 'to be added'. Coordinates are [lat, lng]. 'route' is an optional list of [lat, lng] points (e.g. exported from a GPX file). 'approximate: true' marks a location pinned at city/region level. 'photo' must match a key in src/data/fitness.ts → hikePhotos.",
+  "entries": [
+    {
+      "id": "enchanted-rock",
+      "name": "Enchanted Rock",
+      "type": "hike",
+      "location": "Enchanted Rock State Natural Area, Texas",
+      "coords": [30.4963, -98.8197],
+      "approximate": false,
+      "date": null,
+      "distance_mi": null,
+      "elevation_gain_ft": null,
+      "difficulty": null,
+      "route": null,
+      "photo": null,
+      "description": "A massive pink granite dome rising out of the Texas Hill Country, one of the most distinctive summits in the state. Trip details and route to be added."
+    },
+    {
+      "id": "portugal-coast",
+      "name": "Portugal sea cliffs",
+      "type": "adventure",
+      "location": "Atlantic coast, Portugal",
+      "coords": [38.9, -9.35],
+      "approximate": true,
+      "date": "2024-01",
+      "distance_mi": null,
+      "elevation_gain_ft": null,
+      "difficulty": null,
+      "route": null,
+      "photo": "portugal",
+      "description": "Exploring the sea cliffs of Portugal’s Atlantic coast."
+    },
+    {
+      "id": "malta",
+      "name": "Malta",
+      "type": "adventure",
+      "location": "Malta",
+      "coords": [35.8989, 14.5146],
+      "approximate": true,
+      "date": "2024-03",
+      "distance_mi": null,
+      "elevation_gain_ft": null,
+      "difficulty": null,
+      "route": null,
+      "photo": "malta",
+      "description": "Exploring the old streets of Malta."
+    }
+  ]
+}
