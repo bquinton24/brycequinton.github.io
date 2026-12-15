@@ -1,0 +1,208 @@
+---
+/**
+ * Interactive adventure map. Entries come from src/data/hikes.json.
+ * Leaflet loads only when the map scrolls into view; the list works without JS.
+ */
+import { getImage } from 'astro:assets';
+import Icon from './Icon.astro';
+import hikes from '../data/hikes.json';
+import { hikePhotos } from '../data/fitness';
+
+const fmtDate = (d: string | null) =>
+  d ? new Date(`${d}${d.length === 7 ? '-15' : ''}T12:00:00`).toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) : null;
+
+const entries = await Promise.all(
+  hikes.entries.map(async (h) => {
+    const ph = h.photo ? hikePhotos[h.photo] : undefined;
+    const img = ph ? await getImage({ src: ph.src, width: 640, format: 'webp' }) : undefined;
+    return { ...h, when: fmtDate(h.date), photoSrc: img?.src, photoAlt: ph?.alt };
+  }),
+);
+const payload = JSON.stringify(entries);
+const stat = (v: number | null, unit: string) => (v == null ? 'To be added' : `${v.toLocaleString()} ${unit}`);
+---
+<div class="hikemap" data-hikemap data-entries={payload}>
+  <div class="map-wrap card">
+    <div class="map" data-map role="region" aria-label="Map of hikes and adventures">
+      <noscript><p class="muted">The interactive map needs JavaScript. All entries are listed alongside.</p></noscript>
+    </div>
+    <div class="legend" aria-hidden="true">
+      <span><i class="dot hike"></i>Hike</span>
+      <span><i class="dot adventure"></i>Adventure</span>
+      <span><i class="ring"></i>Approximate location</span>
+    </div>
+  </div>
+
+  <div class="list-wrap">
+    <ul class="hike-list" role="list">
+      {entries.map((h, i) => (
+        <li>
+          <button type="button" class="hike-btn" data-hike={h.id} aria-pressed={i === 0 ? 'true' : 'false'} aria-controls="hike-detail">
+            <span class:list={['dot', h.type]} aria-hidden="true"></span>
+            <span class="hb-text">
+              <strong>{h.name}</strong>
+              <span>{h.location}{h.when ? ` · ${h.when}` : ''}</span>
+            </span>
+            <Icon name="arrow-right" size={16} />
+          </button>
+        </li>
+      ))}
+    </ul>
+
+    <div class="detail card" id="hike-detail" aria-live="polite" data-detail>
+      {entries.slice(0, 1).map((h) => (
+        <>
+          {h.photoSrc && <img src={h.photoSrc} alt={h.photoAlt} class="detail-img" loading="lazy" />}
+          <div class="detail-body">
+            <span class="eyebrow">{h.type === 'hike' ? 'Hike' : 'Adventure'}</span>
+            <h3>{h.name}</h3>
+            <p class="loc"><Icon name="pin" size={14} /> {h.location}{h.approximate ? ' (approximate)' : ''}</p>
+            <p>{h.description}</p>
+            <dl class="stats">
+              <div><dt>Date</dt><dd>{h.when ?? 'To be added'}</dd></div>
+              <div><dt>Distance</dt><dd>{stat(h.distance_mi, 'mi')}</dd></div>
+              <div><dt>Elevation gain</dt><dd>{stat(h.elevation_gain_ft, 'ft')}</dd></div>
+              <div><dt>Difficulty</dt><dd>{h.difficulty ?? 'To be added'}</dd></div>
+            </dl>
+          </div>
+        </>
+      ))}
+    </div>
+  </div>
+</div>
+
+<style>
+  .hikemap { display: grid; grid-template-columns: 1.5fr 1fr; gap: 1.2rem; align-items: stretch; }
+  .map-wrap { position: relative; min-height: 520px; padding: 0; }
+  .map { position: absolute; inset: 0; background: #0b0c18; }
+  .legend {
+    position: absolute; left: 12px; bottom: 12px; z-index: 500; display: flex; gap: 0.9rem; flex-wrap: wrap;
+    padding: 0.45rem 0.75rem; border-radius: 10px; font-size: 0.76rem; color: var(--text-2);
+    background: rgb(13 14 28 / 0.82); border: 1px solid var(--border); backdrop-filter: blur(6px);
+  }
+  .legend span { display: inline-flex; align-items: center; gap: 0.35rem; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; display: inline-block; }
+  .dot.hike { background: var(--peach); box-shadow: 0 0 10px var(--peach); }
+  .dot.adventure { background: var(--orchid); box-shadow: 0 0 10px var(--orchid); }
+  .ring { width: 12px; height: 12px; border-radius: 50%; border: 1.5px dashed var(--text-2); display: inline-block; }
+
+  .list-wrap { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
+  .hike-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.5rem; }
+  .hike-btn {
+    width: 100%; display: grid; grid-template-columns: auto 1fr auto; gap: 0.8rem; align-items: center; text-align: left;
+    padding: 0.75rem 1rem; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); cursor: pointer;
+    transition: border-color 0.2s, background-color 0.2s;
+  }
+  .hike-btn:hover { border-color: var(--border-strong); }
+  .hike-btn[aria-pressed='true'] { border-color: var(--orchid); background: var(--grad-soft); }
+  .hb-text { display: flex; flex-direction: column; min-width: 0; }
+  .hb-text span { font-size: 0.82rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .detail { overflow: hidden; flex: 1; box-shadow: none; }
+  .detail :global(.detail-img) { width: 100%; height: 180px; object-fit: cover; }
+  .detail :global(.detail-body) { padding: 1.1rem 1.3rem 1.3rem; }
+  .detail :global(h3) { font-family: var(--font-serif); font-size: 1.5rem; margin: 0 0 0.3rem; }
+  .detail :global(.loc) { display: flex; gap: 0.35rem; align-items: center; color: var(--muted); font-size: 0.86rem; margin-bottom: 0.7rem; }
+  .detail :global(p) { color: var(--text-2); font-size: 0.93rem; }
+  .detail :global(.stats) { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem 1rem; margin: 0.6rem 0 0; }
+  .detail :global(dt) { font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+  .detail :global(dd) { margin: 0.1rem 0 0; font-weight: 550; font-size: 0.94rem; }
+
+  /* Leaflet theming */
+  .hikemap :global(.leaflet-container) { background: #0b0c18; font-family: var(--font-sans); }
+  .hikemap :global(.leaflet-tile-pane) { filter: invert(1) hue-rotate(210deg) brightness(0.78) contrast(0.92) saturate(0.55); }
+  .hikemap :global(.leaflet-control-attribution) { background: rgb(13 14 28 / 0.75); color: var(--muted); font-size: 10px; }
+  .hikemap :global(.leaflet-control-attribution a) { color: var(--text-2); }
+  .hikemap :global(.leaflet-bar a) { background: var(--bg-2); color: var(--text); border-color: var(--border); }
+  .hikemap :global(.leaflet-bar a:hover) { background: var(--bg-3); }
+  .hikemap :global(.bq-marker) { display: grid; place-items: center; }
+  .hikemap :global(.bq-marker i) {
+    width: 16px; height: 16px; border-radius: 50%; border: 2px solid #fff; display: block;
+    box-shadow: 0 0 0 6px rgb(197 140 245 / 0.18), 0 0 18px currentColor; transition: transform 0.25s var(--ease);
+  }
+  .hikemap :global(.bq-marker.hike i) { background: var(--peach); color: var(--peach); }
+  .hikemap :global(.bq-marker.adventure i) { background: var(--orchid); color: var(--orchid); }
+  .hikemap :global(.bq-marker.is-active i) { transform: scale(1.35); }
+  .hikemap :global(.bq-marker.approx::before) {
+    content: ''; position: absolute; width: 44px; height: 44px; border-radius: 50%; border: 1.5px dashed rgb(255 255 255 / 0.5);
+  }
+  .hikemap :global(.leaflet-tooltip) { background: var(--bg-2); color: var(--text); border: 1px solid var(--border); box-shadow: var(--shadow); font-weight: 550; }
+  .hikemap :global(.leaflet-tooltip-top::before) { border-top-color: var(--bg-2); }
+
+  @media (max-width: 900px) {
+    .hikemap { grid-template-columns: 1fr; }
+    .map-wrap { min-height: 380px; }
+  }
+</style>
+
+<script>
+  type Entry = {
+    id: string; name: string; type: string; location: string; coords: [number, number]; approximate: boolean;
+    when: string | null; distance_mi: number | null; elevation_gain_ft: number | null; difficulty: string | null;
+    route: [number, number][] | null; description: string; photoSrc?: string; photoAlt?: string;
+  };
+
+  const root = document.querySelector<HTMLElement>('[data-hikemap]');
+  if (root) {
+    const entries: Entry[] = JSON.parse(root.dataset.entries!);
+    const detail = root.querySelector<HTMLElement>('[data-detail]')!;
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-hike]')];
+    const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+    const stat = (v: number | null, u: string) => (v == null ? 'To be added' : `${v.toLocaleString()} ${u}`);
+    const pin = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 22s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>';
+
+    let map: any; const markers = new Map<string, any>();
+
+    const select = (id: string, fly = true) => {
+      const h = entries.find((e) => e.id === id)!;
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.hike === id)));
+      detail.innerHTML = `
+        ${h.photoSrc ? `<img class="detail-img" src="${h.photoSrc}" alt="${esc(h.photoAlt ?? '')}">` : ''}
+        <div class="detail-body">
+          <span class="eyebrow">${h.type === 'hike' ? 'Hike' : 'Adventure'}</span>
+          <h3>${esc(h.name)}</h3>
+          <p class="loc">${pin} ${esc(h.location)}${h.approximate ? ' (approximate)' : ''}</p>
+          <p>${esc(h.description)}</p>
+          <dl class="stats">
+            <div><dt>Date</dt><dd>${h.when ?? 'To be added'}</dd></div>
+            <div><dt>Distance</dt><dd>${stat(h.distance_mi, 'mi')}</dd></div>
+            <div><dt>Elevation gain</dt><dd>${stat(h.elevation_gain_ft, 'ft')}</dd></div>
+            <div><dt>Difficulty</dt><dd>${h.difficulty ? esc(h.difficulty) : 'To be added'}</dd></div>
+          </dl>
+        </div>`;
+      markers.forEach((m, mid) => m.getElement()?.classList.toggle('is-active', mid === id));
+      if (map && fly) map.flyTo(h.coords, h.approximate ? 7 : 11, { duration: 1.2 });
+    };
+    buttons.forEach((b) => b.addEventListener('click', () => select(b.dataset.hike!)));
+
+    const init = async () => {
+      const L = (await import('leaflet')).default;
+      await import('leaflet/dist/leaflet.css');
+      const el = root.querySelector<HTMLElement>('[data-map]')!;
+      map = L.map(el, { scrollWheelZoom: false, worldCopyJump: true, zoomControl: true, attributionControl: true });
+      // OpenStreetMap standard tiles (no API key), darkened with a CSS filter to match the site.
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+        maxZoom: 18,
+      }).addTo(map);
+
+      for (const h of entries) {
+        const icon = L.divIcon({ className: `bq-marker ${h.type}${h.approximate ? ' approx' : ''}`, html: '<i></i>', iconSize: [44, 44] });
+        const m = L.marker(h.coords, { icon, title: h.name, keyboard: true, alt: h.name }).addTo(map);
+        m.bindTooltip(h.name, { direction: 'top', offset: [0, -14] });
+        m.on('click', () => select(h.id));
+        markers.set(h.id, m);
+        if (h.route?.length) {
+          L.polyline(h.route, { color: '#f29ac4', weight: 3, opacity: 0.9 }).addTo(map);
+        }
+      }
+      const bounds = L.latLngBounds(entries.map((e) => e.coords));
+      map.fitBounds(bounds.pad(0.35), { maxZoom: 6 });
+      select(entries[0].id, false);
+    };
+
+    const io = new IntersectionObserver((es) => {
+      if (es.some((e) => e.isIntersecting)) { io.disconnect(); init(); }
+    }, { rootMargin: '300px' });
+    io.observe(root);
+  }
+</script>

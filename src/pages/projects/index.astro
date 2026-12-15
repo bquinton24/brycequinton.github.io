@@ -1,0 +1,88 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import { projects, categories } from '../../data/projects';
+import heroBg from '../../assets/images/WiSP/coldflow.png';
+
+const counts = Object.fromEntries(categories.map((c) => [c, projects.filter((p) => p.categories.includes(c)).length]));
+const slugify = (s: string) => s.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+---
+<Base title="Projects" description="Engineering projects by Bryce Quinton: thrust vector control, high-power rocketry, spacecraft design, liquid rocket propulsion, aerodynamics and more.">
+  <header class="page-hero">
+    <div class="bg" aria-hidden="true"><Image src={heroBg} alt="" widths={[800, 1400]} sizes="100vw" loading="eager" /></div>
+    <div class="container">
+      <span class="eyebrow">Portfolio</span>
+      <h1>Projects</h1>
+      <p class="lead">
+        Rockets, control systems, spacecraft concepts and the analysis behind them. Each project page covers the
+        problem, the approach, the math, and what I learned, with the full reports where I can share them.
+      </p>
+    </div>
+  </header>
+
+  <section class="section-tight" aria-label="Project list">
+    <div class="container">
+      <div class="filters" role="toolbar" aria-label="Filter projects by category" data-filters>
+        <button type="button" class="filter" aria-pressed="true" data-filter="all">All <span>{projects.length}</span></button>
+        {categories.map((c) => (
+          <button type="button" class="filter" aria-pressed="false" data-filter={c} data-slug={slugify(c)}>
+            {c} <span>{counts[c]}</span>
+          </button>
+        ))}
+      </div>
+      <p class="sr-only" aria-live="polite" data-filter-status></p>
+
+      <div class="grid project-grid" data-grid>
+        {projects.map((p, i) => <ProjectCard project={p} delay={(i % 3) * 90} />)}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .filters { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 2rem; }
+  .filter {
+    display: inline-flex; align-items: center; gap: 0.5rem; cursor: pointer;
+    padding: 0.55rem 0.95rem; border-radius: 999px; font-size: 0.88rem; font-weight: 500;
+    border: 1px solid var(--border); background: var(--surface); color: var(--text-2);
+    transition: background-color 0.25s, border-color 0.25s, color 0.25s;
+  }
+  .filter span { font-size: 0.74rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .filter:hover { border-color: var(--border-strong); color: var(--text); }
+  .filter[aria-pressed='true'] { background: #fff; color: var(--ink); border-color: #fff; }
+  .filter[aria-pressed='true'] span { color: var(--ink-2); }
+  .project-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); }
+  .project-grid :global(.pcard[hidden]) { display: none; }
+</style>
+
+<script>
+  const bar = document.querySelector<HTMLElement>('[data-filters]')!;
+  const cards = [...document.querySelectorAll<HTMLElement>('[data-grid] .pcard')];
+  const status = document.querySelector<HTMLElement>('[data-filter-status]')!;
+  const buttons = [...bar.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+
+  const apply = (cat: string, push = true) => {
+    let shown = 0;
+    for (const card of cards) {
+      const show = cat === 'all' || (card.dataset.categories ?? '').split('|').includes(cat);
+      card.hidden = !show;
+      if (show) { shown++; card.classList.add('is-visible'); }
+    }
+    buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === cat)));
+    status.textContent = `${shown} project${shown === 1 ? '' : 's'} shown`;
+    if (push) {
+      const btn = buttons.find((b) => b.dataset.filter === cat);
+      const url = new URL(location.href);
+      if (cat === 'all') url.searchParams.delete('category'); else url.searchParams.set('category', btn?.dataset.slug ?? '');
+      history.replaceState(null, '', url);
+    }
+  };
+  bar.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-filter]');
+    if (b) apply(b.dataset.filter!);
+  });
+  const initial = new URLSearchParams(location.search).get('category');
+  const match = buttons.find((b) => b.dataset.slug === initial);
+  if (match) apply(match.dataset.filter!, false);
+</script>

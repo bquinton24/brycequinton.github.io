@@ -1,0 +1,220 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../data/site';
+import heroBg from '../assets/images/hero/mountain-dusk.jpg';
+
+const channels = [
+  { icon: 'mail', label: 'Email', value: site.email, href: `mailto:${site.email}` },
+  { icon: 'linkedin', label: 'LinkedIn', value: 'Bryce Quinton', href: site.linkedin, ext: true },
+  { icon: 'github', label: 'GitHub', value: 'bquinton24', href: site.github, ext: true },
+  { icon: 'file', label: 'Resume', value: 'Download PDF', href: site.resume, ext: true },
+] as const;
+---
+<Base title="Contact" description="Get in touch with Bryce Quinton about engineering, projects, collaborations and professional opportunities.">
+  <header class="page-hero contact-hero">
+    <div class="bg" aria-hidden="true"><Image src={heroBg} alt="" widths={[800, 1600]} sizes="100vw" loading="eager" /></div>
+    <div class="container">
+      <span class="eyebrow">Contact</span>
+      <h1>Let’s build something</h1>
+      <p class="lead">
+        Questions about a project, an idea for a collaboration, or a role you think I’d fit: I’d like to hear it.
+        If something on this site raised a technical question, ask. I’m happy to go deeper where I can.
+      </p>
+    </div>
+  </header>
+
+  <section class="section-tight contact" aria-label="Contact options">
+    <div class="container contact-grid">
+      <div class="form-card card" data-reveal>
+        <form
+          class="cform"
+          action={site.formspree}
+          method="POST"
+          novalidate
+          data-contact-form
+        >
+          <h2 class="h3">Send a message</h2>
+          <div class="row2">
+            <div class="field">
+              <label for="cf-name">Name</label>
+              <input id="cf-name" name="name" type="text" autocomplete="name" required maxlength="100" />
+              <p class="err" id="cf-name-err" aria-live="polite"></p>
+            </div>
+            <div class="field">
+              <label for="cf-email">Email</label>
+              <input id="cf-email" name="email" type="email" autocomplete="email" required maxlength="200" />
+              <p class="err" id="cf-email-err" aria-live="polite"></p>
+            </div>
+          </div>
+          <div class="field">
+            <label for="cf-topic">Topic</label>
+            <select id="cf-topic" name="topic">
+              <option>Engineering question</option>
+              <option>Project collaboration</option>
+              <option>Professional opportunity</option>
+              <option>Just saying hi</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="cf-msg">Message</label>
+            <textarea id="cf-msg" name="message" rows="6" required minlength="10" maxlength="5000"></textarea>
+            <p class="err" id="cf-msg-err" aria-live="polite"></p>
+          </div>
+          <!-- Spam protection: Formspree honeypot; real visitors never see or fill this. -->
+          <div class="hp" aria-hidden="true">
+            <label for="cf-gotcha">Leave this field empty</label>
+            <input id="cf-gotcha" type="text" name="_gotcha" tabindex="-1" autocomplete="off" />
+          </div>
+          <input type="hidden" name="_subject" value="New message from brycequinton.com" />
+          <div class="actions">
+            <button class="btn btn-grad" type="submit" data-submit>
+              <span class="lbl">Send message</span> <Icon name="send" size={16} />
+            </button>
+            <p class="muted fine">Sent securely via Formspree. I usually reply within a few days.</p>
+          </div>
+          <p class="form-error" role="alert" hidden data-form-error></p>
+        </form>
+
+        <div class="success" hidden data-success tabindex="-1">
+          <span class="success-icon"><Icon name="check" size={28} stroke={2} /></span>
+          <h2 class="h3">Message sent</h2>
+          <p>Thanks for reaching out. I’ll get back to you soon.</p>
+          <button class="btn btn-sm" type="button" data-reset>Send another <Icon name="arrow-right" size={14} /></button>
+        </div>
+      </div>
+
+      <aside class="side" aria-label="Other ways to connect" data-reveal style="--d:120ms">
+        <h2 class="h3">Elsewhere</h2>
+        <ul class="channels">
+          {channels.map((c) => (
+            <li>
+              <a href={c.href} class="channel card card-hover" target={'ext' in c ? '_blank' : undefined} rel={'ext' in c ? 'noopener' : undefined}>
+                <span class="icon-badge"><Icon name={c.icon} /></span>
+                <span><span class="k">{c.label}</span><span class="v">{c.value}</span></span>
+                <Icon name="arrow-up-right" size={18} />
+              </a>
+            </li>
+          ))}
+        </ul>
+        <div class="talk card card-pad">
+          <h3>Good reasons to reach out</h3>
+          <ul>
+            <li><Icon name="target" size={16} /> GNC, flight dynamics and control systems</li>
+            <li><Icon name="rocket" size={16} /> Rocketry, TVC and propulsion projects</li>
+            <li><Icon name="plane" size={16} /> Flight test and aerospace careers</li>
+            <li><Icon name="dumbbell" size={16} /> Training, hiking and adventure</li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .contact-hero .bg :global(img) { opacity: 0.55; object-position: 50% 80%; }
+  .contact-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: clamp(1.5rem, 4vw, 3rem); align-items: start; }
+  .form-card { padding: clamp(1.4rem, 3vw, 2.4rem); position: relative; }
+  .cform .h3 { margin-top: 0; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .field { display: flex; flex-direction: column; gap: 0.4rem; margin-bottom: 0.4rem; }
+  label { font-size: 0.86rem; font-weight: 550; color: var(--text-2); }
+  input, select, textarea {
+    font: inherit; color: var(--text); background: rgb(0 0 0 / 0.25); border: 1px solid var(--border-strong);
+    border-radius: 12px; padding: 0.8rem 0.95rem; transition: border-color 0.2s, box-shadow 0.2s; width: 100%;
+  }
+  select { appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%); background-position: calc(100% - 20px) 52%, calc(100% - 15px) 52%; background-size: 5px 5px; background-repeat: no-repeat; }
+  select option { background: var(--bg-2); }
+  textarea { resize: vertical; min-height: 150px; }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--orchid); box-shadow: 0 0 0 4px rgb(197 140 245 / 0.18); }
+  [aria-invalid='true'] { border-color: #ff8a9a; }
+  .err { min-height: 1.2em; margin: 0; font-size: 0.82rem; color: #ff9aa8; }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.4rem; margin-top: 0.6rem; }
+  .fine { font-size: 0.84rem; margin: 0; }
+  .btn[aria-busy='true'] { opacity: 0.7; pointer-events: none; }
+  .form-error { margin: 1rem 0 0; padding: 0.8rem 1rem; border-radius: 10px; background: rgb(255 120 140 / 0.1); border: 1px solid rgb(255 120 140 / 0.35); color: #ffc2cb; font-size: 0.92rem; }
+  .success { text-align: center; padding: 2.5rem 1rem; }
+  .success:focus { outline: none; }
+  .success-icon { width: 72px; height: 72px; border-radius: 50%; display: inline-grid; place-items: center; background: var(--grad); color: #160f2c; margin-bottom: 1rem; box-shadow: var(--shadow-glow); }
+  @media (prefers-reduced-motion: no-preference) {
+    .success:not([hidden]) .success-icon { animation: pop 0.6s var(--ease); }
+  }
+  @keyframes pop { 0% { transform: scale(0.4); opacity: 0; } 70% { transform: scale(1.08); } }
+  .success p { color: var(--text-2); }
+
+  .side .h3 { margin-top: 0.4rem; }
+  .channels { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: 0.7rem; }
+  .channel { display: grid; grid-template-columns: auto 1fr auto; gap: 1rem; align-items: center; padding: 0.9rem 1.1rem; text-decoration: none; box-shadow: none; }
+  .channel .k { display: block; font-size: 0.74rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+  .channel .v { display: block; font-weight: 550; word-break: break-all; }
+  .talk h3 { font-size: 1rem; font-weight: 600; margin-top: 0; }
+  .talk ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.6rem; color: var(--text-2); font-size: 0.93rem; }
+  .talk li { display: flex; gap: 0.6rem; align-items: center; }
+  .talk :global(svg) { color: var(--orchid); flex: none; }
+  @media (max-width: 860px) {
+    .contact-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 560px) { .row2 { grid-template-columns: 1fr; } }
+</style>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-contact-form]')!;
+  const success = document.querySelector<HTMLElement>('[data-success]')!;
+  const errBox = form.querySelector<HTMLElement>('[data-form-error]')!;
+  const submit = form.querySelector<HTMLButtonElement>('[data-submit]')!;
+  const label = submit.querySelector<HTMLElement>('.lbl')!;
+
+  const rules: [string, (v: string) => string][] = [
+    ['cf-name', (v) => (v.trim().length < 2 ? 'Please enter your name.' : '')],
+    ['cf-email', (v) => (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) ? '' : 'Please enter a valid email address.')],
+    ['cf-msg', (v) => (v.trim().length < 10 ? 'Please write at least a sentence (10+ characters).' : '')],
+  ];
+  const check = (id: string, fn: (v: string) => string) => {
+    const el = document.getElementById(id) as HTMLInputElement;
+    const msg = fn(el.value);
+    el.setAttribute('aria-invalid', String(!!msg));
+    el.setAttribute('aria-describedby', `${id}-err`);
+    document.getElementById(`${id}-err`)!.textContent = msg;
+    return !msg;
+  };
+  rules.forEach(([id, fn]) => document.getElementById(id)!.addEventListener('blur', () => check(id, fn)));
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    errBox.hidden = true;
+    const results = rules.map(([id, fn]) => check(id, fn));
+    if (results.includes(false)) {
+      (form.querySelector('[aria-invalid="true"]') as HTMLElement | null)?.focus();
+      return;
+    }
+    const data = new FormData(form);
+    if (String(data.get('_gotcha') ?? '').length) return; // bot
+    submit.setAttribute('aria-busy', 'true');
+    label.textContent = 'Sending…';
+    try {
+      const res = await fetch(form.action, { method: 'POST', body: data, headers: { Accept: 'application/json' } });
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        throw new Error(body?.errors?.map((x: { message: string }) => x.message).join(', ') || 'The message could not be sent.');
+      }
+      form.reset();
+      form.hidden = true;
+      success.hidden = false;
+      success.focus();
+    } catch (err) {
+      errBox.textContent = `${(err as Error).message} Please try again, or email me directly.`;
+      errBox.hidden = false;
+    } finally {
+      submit.removeAttribute('aria-busy');
+      label.textContent = 'Send message';
+    }
+  });
+
+  document.querySelector('[data-reset]')!.addEventListener('click', () => {
+    success.hidden = true;
+    form.hidden = false;
+    (document.getElementById('cf-name') as HTMLInputElement).focus();
+  });
+</script>

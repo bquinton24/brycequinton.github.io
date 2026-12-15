@@ -1,0 +1,55 @@
+---
+import Icon from './Icon.astro';
+import { nav, site } from '../data/site';
+const year = new Date().getFullYear();
+---
+<footer class="footer">
+  <div class="container">
+    <div class="footer-cta" data-reveal>
+      <div>
+        <span class="eyebrow">Let's talk</span>
+        <p class="h2">Engineering, projects, or <span class="grad-text">what's next</span>.</p>
+      </div>
+      <a href="/contact/" class="btn btn-primary">Get in touch <Icon name="arrow-right" size={16} /></a>
+    </div>
+    <hr class="divider" />
+    <div class="footer-grid">
+      <div>
+        <a href="/" class="f-logo">BQ</a>
+        <p class="muted small">Aerospace engineer, builder, and lifelong learner.</p>
+      </div>
+      <nav aria-label="Footer">
+        <ul>
+          {nav.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
+        </ul>
+      </nav>
+      <div class="social">
+        <a href={`mailto:${site.email}`} aria-label="Email"><Icon name="mail" /></a>
+        <a href={site.linkedin} target="_blank" rel="noopener" aria-label="LinkedIn"><Icon name="linkedin" /></a>
+        <a href={site.github} target="_blank" rel="noopener" aria-label="GitHub"><Icon name="github" /></a>
+        <a href={site.resume} target="_blank" rel="noopener" aria-label="Resume (PDF)"><Icon name="file" /></a>
+      </div>
+    </div>
+    <p class="legal muted">
+      © {year} Bryce Quinton. Personal website; views are my own and do not represent any employer.
+      Employer-related content is limited to publicly releasable, non-proprietary information.
+    </p>
+  </div>
+</footer>
+
+<style>
+  .footer { padding: clamp(3rem, 7vw, 5rem) 0 2rem; background: linear-gradient(180deg, var(--bg), #090a15); border-top: 1px solid var(--border); }
+  .footer-cta { display: flex; align-items: center; justify-content: space-between; gap: 2rem; flex-wrap: wrap; margin-bottom: 2.5rem; }
+  .footer-cta .h2 { margin: 0; max-width: 22ch; }
+  .footer-grid { display: grid; grid-template-columns: 1.2fr 2fr auto; gap: 2rem; align-items: center; padding: 2rem 0; }
+  .f-logo { font-family: var(--font-serif); font-size: 2rem; text-decoration: none; }
+  .small { font-size: 0.9rem; margin: 0.3rem 0 0; }
+  .footer nav ul { list-style: none; display: flex; flex-wrap: wrap; gap: 0.5rem 1.6rem; padding: 0; margin: 0; }
+  .footer nav a { text-decoration: none; color: var(--text-2); font-size: 0.94rem; }
+  .footer nav a:hover { color: var(--text); }
+  .social { display: flex; gap: 0.5rem; }
+  .social a { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--border); color: var(--text-2); transition: border-color 0.2s, color 0.2s, transform 0.25s var(--ease); }
+  .social a:hover { color: var(--text); border-color: var(--orchid); transform: translateY(-2px); }
+  .legal { font-size: 0.78rem; margin: 0; max-width: 80ch; }
+  @media (max-width: 760px) { .footer-grid { grid-template-columns: 1fr; } }
+</style>

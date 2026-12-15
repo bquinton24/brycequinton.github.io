@@ -1,0 +1,8 @@
+{
+  "$comment": "PRIVACY GATE. While mode is 'illustrative', the Fitness page shows clearly labeled sample data generated at build time, NOT Bryce's real metrics. To publish real numbers: (1) export a summary offline (never commit API tokens), (2) review it, (3) paste aggregated values below, set mode to 'snapshot' and approved to true. There is no live WHOOP connection in this site.",
+  "mode": "illustrative",
+  "approved": false,
+  "updated": null,
+  "show": ["recovery", "hrv", "rhr", "sleep_performance", "sleep_hours", "strain"],
+  "snapshot": null
+}

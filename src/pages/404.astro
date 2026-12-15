@@ -1,0 +1,23 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+---
+<Base title="Page not found">
+  <section class="page-hero nf">
+    <div class="container">
+      <span class="eyebrow">Error 404</span>
+      <h1>Off the flight path</h1>
+      <p class="lead">This page doesn’t exist, or it moved during the redesign. Try one of these instead.</p>
+      <div class="links">
+        <a class="btn btn-primary" href="/">Home <Icon name="arrow-right" size={16} /></a>
+        <a class="btn" href="/projects/">Projects</a>
+        <a class="btn" href="/experience/">Experience</a>
+        <a class="btn" href="/contact/">Contact</a>
+      </div>
+    </div>
+  </section>
+</Base>
+<style>
+  .nf { min-height: 70vh; display: flex; align-items: center; }
+  .links { display: flex; flex-wrap: wrap; gap: 0.7rem; margin-top: 2rem; }
+</style>

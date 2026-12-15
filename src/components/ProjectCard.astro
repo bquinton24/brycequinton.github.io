@@ -1,0 +1,72 @@
+---
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import type { Project, Figure } from '../data/projects';
+
+interface Props { project: Project; layout?: 'split' | 'stacked'; title?: string; summary?: string; tags?: string[]; delay?: number; cover?: Figure }
+const { project: p, layout = 'stacked', title, summary, tags, delay = 0, cover: coverOverride } = Astro.props;
+const cover = coverOverride ?? p.cover;
+const statusClass = p.status === 'In development' ? 'is-ongoing' : 'is-complete';
+---
+<article
+  class:list={['pcard card card-hover', `pcard-${layout}`]}
+  data-reveal
+  style={`--d:${delay}ms`}
+  data-categories={p.categories.join('|')}
+>
+  <div class:list={['pcard-media', { 'is-light': cover.light }]}>
+    <Image
+      src={cover.src}
+      alt={cover.alt}
+      widths={[360, 560, 760]}
+      sizes={layout === 'split' ? '(min-width: 1000px) 220px, (min-width: 640px) 560px, 100vw' : '(min-width: 1000px) 380px, (min-width: 640px) 50vw, 100vw'}
+      loading="lazy"
+    />
+  </div>
+  <div class="pcard-body">
+    <div class="pcard-top">
+      <span class:list={['pill pill-dot', statusClass]}>{p.status}</span>
+      <Icon name="arrow-up-right" size={18} class="pcard-arrow" />
+    </div>
+    <h3 class="pcard-title">
+      <a href={`/projects/${p.slug}/`} class="stretched">{title ?? p.title}</a>
+    </h3>
+    <p class="pcard-summary">{summary ?? p.summary}</p>
+    <ul class="tags" aria-label="Technologies">
+      {(tags ?? p.tags.slice(0, 3)).map((t) => <li class="tag">{t}</li>)}
+    </ul>
+  </div>
+</article>
+
+<style>
+  .pcard { display: flex; flex-direction: column; height: 100%; }
+  .pcard-media { position: relative; overflow: hidden; aspect-ratio: 16 / 10; background: var(--bg-3); }
+  .pcard-media.is-light { background: radial-gradient(120% 120% at 30% 20%, #fbf9ff, #e2d9f1 70%, #cdbfe6); }
+  .pcard-media :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform 0.8s var(--ease); }
+  .pcard-media.is-light :global(img) { object-fit: contain; padding: 5%; mix-blend-mode: multiply; }
+  .pcard:hover .pcard-media :global(img) { transform: scale(1.05); }
+  .pcard-media::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(180deg, transparent 55%, rgb(13 14 28 / 0.35));
+  }
+  .pcard-media.is-light::after { background: linear-gradient(180deg, transparent 70%, rgb(80 50 140 / 0.12)); }
+  .pcard-body { padding: 1.25rem 1.4rem 1.4rem; display: flex; flex-direction: column; gap: 0.7rem; flex: 1; }
+  .pcard-top { display: flex; align-items: center; justify-content: space-between; }
+  .pcard-top :global(.pcard-arrow) { color: var(--muted); transition: transform 0.35s var(--ease), color 0.3s; }
+  .pcard:hover .pcard-top :global(.pcard-arrow) { transform: translate(3px, -3px); color: var(--text); }
+  .pcard-title { font-family: var(--font-serif); font-size: 1.45rem; font-weight: 500; margin: 0; }
+  .pcard-title a { text-decoration: none; }
+  .stretched::after { content: ''; position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
+  .stretched:focus-visible { outline: none; }
+  .pcard:has(.stretched:focus-visible) { outline: 2px solid var(--orchid); outline-offset: 3px; }
+  .pcard-summary { color: var(--text-2); font-size: 0.93rem; margin: 0; flex: 1; }
+  .tags { margin-top: 0.3rem; }
+
+  /* split: image left, text right (homepage "Recent Work", like the reference) */
+  @media (min-width: 1000px) {
+    .pcard-split { flex-direction: row; min-height: 260px; }
+    .pcard-split .pcard-media { aspect-ratio: auto; flex: 0 0 40%; }
+    .pcard-split .pcard-body { padding: 1.4rem 1.4rem 1.3rem; }
+    .pcard-split .pcard-summary { font-size: 0.9rem; }
+  }
+</style>

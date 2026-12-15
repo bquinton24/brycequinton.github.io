@@ -1,0 +1,45 @@
+---
+import Icon from './Icon.astro';
+---
+<dialog class="lightbox" data-lightbox-dialog aria-label="Image viewer">
+  <button type="button" class="lb-close" data-lb-close aria-label="Close image viewer"><Icon name="close" size={22} /></button>
+  <figure>
+    <img alt="" data-lb-img />
+    <figcaption data-lb-cap></figcaption>
+  </figure>
+</dialog>
+
+<style>
+  .lightbox {
+    border: 0; padding: 0; background: transparent; max-width: min(94vw, 1500px); max-height: 92vh; color: var(--text);
+  }
+  .lightbox::backdrop { background: rgb(8 8 18 / 0.88); backdrop-filter: blur(6px); }
+  .lightbox figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 0.8rem; }
+  .lightbox img { max-width: 100%; max-height: 80vh; width: auto; border-radius: 10px; background: #fff; }
+  .lightbox figcaption { color: var(--text-2); font-size: 0.92rem; text-align: center; max-width: 70ch; }
+  .lb-close {
+    position: fixed; top: 1rem; right: 1rem; width: 46px; height: 46px; border-radius: 50%;
+    border: 1px solid var(--border-strong); background: rgb(13 14 28 / 0.7); display: grid; place-items: center; cursor: pointer;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .lightbox[open] { animation: lb-in 0.35s var(--ease); }
+  }
+  @keyframes lb-in { from { opacity: 0; transform: scale(0.97); } }
+</style>
+
+<script>
+  const dlg = document.querySelector<HTMLDialogElement>('[data-lightbox-dialog]');
+  if (dlg) {
+    const img = dlg.querySelector<HTMLImageElement>('[data-lb-img]')!;
+    const cap = dlg.querySelector<HTMLElement>('[data-lb-cap]')!;
+    document.addEventListener('click', (e) => {
+      const t = (e.target as HTMLElement).closest<HTMLElement>('[data-lightbox]');
+      if (!t) return;
+      img.src = t.dataset.lightbox!;
+      img.alt = t.querySelector('img')?.alt ?? '';
+      cap.innerHTML = t.dataset.caption ?? '';
+      dlg.showModal();
+    });
+    dlg.addEventListener('click', (e) => { if (e.target === dlg || (e.target as HTMLElement).closest('[data-lb-close]')) dlg.close(); });
+  }
+</script>

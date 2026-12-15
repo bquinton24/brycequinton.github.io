@@ -1,0 +1,190 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import expo from '../assets/images/STD/design_expo.jpg';
+import composites from '../assets/images/mercuryV/bodytubework.jpg';
+import heroBg from '../assets/images/mercuryV/fincut_crop.jpg';
+
+const gtCourses = [
+  'Linear Systems', 'Optimal Guidance and Control', 'Nonlinear Control', 'Flight Dynamics',
+  'Optimal Control', 'Spacecraft Dynamics', 'Estimation and Control',
+];
+const uwWork = [
+  { code: 'EMA 569', name: 'Senior Design: Space Trash De-Orbiter', href: '/projects/space-trash-deorbiter/' },
+  { code: 'EMA 469', name: 'Senior Design: The Launch Latch', href: '/projects/launch-latch/' },
+  { code: 'EMA 521', name: 'Aerodynamics: airfoil & finite-wing analysis', href: '/projects/aerodynamics-analysis/' },
+  { code: 'Dynamics', name: 'Advanced dynamics and rigid-body motion', href: undefined },
+];
+const interests = [
+  { icon: 'target', t: 'Guidance & control for crewed spacecraft' },
+  { icon: 'compass', t: 'State estimation and sensor fusion' },
+  { icon: 'activity', t: 'Flight dynamics & flight test' },
+  { icon: 'rocket', t: 'Thrust vector control and launch vehicles' },
+] as const;
+---
+<Base title="Education" description="Bryce Quinton's education: B.S. Aerospace Engineering from the University of Wisconsin–Madison (2026) and an M.S. in Aerospace Engineering (GNC) at Georgia Tech beginning Spring 2027.">
+  <header class="page-hero">
+    <div class="bg" aria-hidden="true"><Image src={heroBg} alt="" widths={[800, 1400]} sizes="100vw" loading="eager" /></div>
+    <div class="container">
+      <span class="eyebrow">Education</span>
+      <h1>Learning by building</h1>
+      <p class="lead">
+        An undergraduate degree built around hands-on aerospace hardware, and a graduate degree focused on the
+        guidance, navigation and control I want to spend my career on.
+      </p>
+    </div>
+  </header>
+
+  <!-- Academic timeline -->
+  <section class="section-tight" aria-label="Academic timeline">
+    <div class="container">
+      <ol class="atl" data-reveal>
+        <li class="done"><span class="when">2022</span><span class="what">Start at UW–Madison</span></li>
+        <li class="done"><span class="when">2023 – 2026</span><span class="what">WiSP, rocketry certifications, two co-ops</span></li>
+        <li class="done"><span class="when">May 2026</span><span class="what">B.S. Aerospace Engineering</span></li>
+        <li class="next"><span class="when">Spring 2027</span><span class="what">Begin M.S. at Georgia Tech</span></li>
+        <li class="next"><span class="when">Fall 2028</span><span class="what">Planned M.S. completion</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section degrees" aria-label="Degrees">
+    <div class="container degree-stack">
+      <!-- Georgia Tech -->
+      <article class="degree card" id="georgia-tech" data-reveal>
+        <div class="deg-side gt">
+          <span class="deg-mark">GT</span>
+          <span class="pill pill-dot is-planned">Upcoming · Spring 2027</span>
+        </div>
+        <div class="deg-body">
+          <span class="eyebrow">Graduate</span>
+          <h2 class="h2">Georgia Institute of Technology</h2>
+          <p class="deg-line">Master of Science in Aerospace Engineering</p>
+          <dl class="deg-meta">
+            <div><dt>Concentration</dt><dd>Guidance, Navigation & Control</dd></div>
+            <div><dt>Format</dt><dd>Online, alongside full-time work</dd></div>
+            <div><dt>Timeline</dt><dd>Spring 2027 – planned Fall 2028</dd></div>
+          </dl>
+          <p>
+            GNC is the discipline that connects my flight test work, my thrust vector control project and my long-term
+            goal of human spaceflight. The program goes deeper into the theory behind systems I’ve already built by hand.
+          </p>
+          <h3>Planned areas of study</h3>
+          <p class="muted small"><Icon name="calendar" size={14} /> The program has not started yet. These are planned courses, not completed coursework.</p>
+          <ul class="chips">{gtCourses.map((c) => <li>{c}</li>)}</ul>
+        </div>
+      </article>
+
+      <!-- UW–Madison -->
+      <article class="degree card" id="wisconsin" data-reveal>
+        <div class="deg-side uw">
+          <span class="deg-mark">W</span>
+          <span class="pill pill-dot is-complete">Graduated · May 2026</span>
+        </div>
+        <div class="deg-body">
+          <span class="eyebrow">Undergraduate</span>
+          <h2 class="h2">University of Wisconsin–Madison</h2>
+          <p class="deg-line">Bachelor of Science in Aerospace Engineering</p>
+          <dl class="deg-meta">
+            <div><dt>GPA</dt><dd>3.7 / 4.0</dd></div>
+            <div><dt>Honors</dt><dd>Dean’s Honor List</dd></div>
+            <div><dt>Years</dt><dd>2022 – 2026</dd></div>
+          </dl>
+          <p>
+            My undergraduate years were defined by building. Coursework in advanced dynamics, aerodynamics and spacecraft
+            design ran in parallel with a student liquid rocket engine, high-power rocketry certifications, two engineering
+            co-ops, and D1A collegiate rugby.
+          </p>
+          <h3>Selected academic projects</h3>
+          <ul class="work">
+            {uwWork.map((w) => (
+              <li>
+                <span class="code">{w.code}</span>
+                {w.href ? <a href={w.href}>{w.name} <Icon name="arrow-up-right" size={14} /></a> : <span>{w.name}</span>}
+              </li>
+            ))}
+          </ul>
+          <h3>Beyond the classroom</h3>
+          <ul class="beyond">
+            <li><a href="/projects/wisconsin-space-program/">Wisconsin Space Program</a>: propulsion team lead</li>
+            <li><a href="/projects/level-2-certification/">Tripoli Level 1 & Level 2</a> high-power rocketry certifications</li>
+            <li>Teaching Assistant, Department of Mechanical Engineering (Spring 2026)</li>
+            <li>UW Men’s Rugby, D1A (2022 – 2025)</li>
+          </ul>
+          <div class="deg-photos">
+            <figure><Image src={expo} alt="Senior design team at the Mechanical Engineering Design Exposition" widths={[400, 700]} sizes="(min-width: 900px) 360px, 50vw" /><figcaption>Design Exposition, Spring 2025</figcaption></figure>
+            <figure><Image src={composites} alt="Rocket body tubes in the UW–Madison composites lab" widths={[400, 700]} sizes="(min-width: 900px) 360px, 50vw" /><figcaption>Composites lab, UW–Madison</figcaption></figure>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="paper section-tight" aria-labelledby="int-title">
+    <div class="container">
+      <span class="eyebrow">Research interests</span>
+      <h2 id="int-title" class="h2">Where I want to go deeper</h2>
+      <div class="int-grid">
+        {interests.map((i) => <div class="card card-pad int"><Icon name={i.icon} size={24} /><span>{i.t}</span></div>)}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .atl { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(5, 1fr); position: relative; }
+  .atl::before { content: ''; position: absolute; left: 0; right: 0; top: 7px; height: 2px; background: linear-gradient(90deg, var(--violet) 0%, var(--pink) 55%, rgb(247 181 138 / 0.35) 100%); }
+  .atl li { position: relative; padding-top: 1.6rem; padding-right: 1rem; display: flex; flex-direction: column; gap: 0.2rem; }
+  .atl li::before { content: ''; position: absolute; top: 0; left: 0; width: 16px; height: 16px; border-radius: 50%; background: var(--violet); box-shadow: 0 0 0 4px rgb(157 123 255 / 0.2); }
+  .atl li.next::before { background: var(--bg); border: 2px solid var(--peach); }
+  .atl .when { font-size: 0.85rem; color: var(--muted); }
+  .atl .next .when { color: var(--peach); }
+  .atl .what { font-weight: 550; font-size: 0.95rem; }
+  @media (max-width: 760px) {
+    .atl { grid-template-columns: 1fr; gap: 1rem; padding-left: 1.8rem; }
+    .atl::before { left: 7px; right: auto; top: 0; bottom: 0; width: 2px; height: auto; background: linear-gradient(var(--violet), var(--peach)); }
+    .atl li { padding-top: 0; }
+    .atl li::before { left: -1.8rem; top: 2px; }
+  }
+
+  .degree-stack { display: grid; gap: 2rem; }
+  .degree { display: grid; grid-template-columns: 220px minmax(0, 1fr); scroll-margin-top: calc(var(--nav-h) + 1rem); }
+  .deg-side { display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 1rem; padding: 1.8rem; }
+  .deg-side.gt { background: linear-gradient(160deg, #0b2a4d, #003057 60%, #3a3466); }
+  .deg-side.uw { background: linear-gradient(160deg, #8f0a10, #c5050c 55%, #6b2a5c); }
+  .deg-mark { font-family: var(--font-serif); font-size: 4rem; font-weight: 600; line-height: 1; color: #fff; }
+  .deg-side.gt .deg-mark { color: #d6c389; }
+  .deg-side .pill { background: rgb(0 0 0 / 0.3); color: #fff; border-color: rgb(255 255 255 / 0.3); }
+  .deg-body { padding: clamp(1.4rem, 3vw, 2.4rem); color: var(--text-2); }
+  .deg-body .h2 { color: var(--text); font-size: var(--step-3); margin-bottom: 0.2rem; }
+  .deg-line { font-size: var(--step-1); color: var(--text); margin-bottom: 1.2rem; }
+  .deg-meta { display: flex; flex-wrap: wrap; gap: 1rem 2.4rem; margin: 0 0 1.3rem; }
+  .deg-meta dt { font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+  .deg-meta dd { margin: 0.15rem 0 0; color: var(--text); font-weight: 550; }
+  .deg-body h3 { color: var(--text); font-size: 1.05rem; font-weight: 600; margin: 1.6rem 0 0.7rem; }
+  .small { display: flex; align-items: center; gap: 0.4rem; font-size: 0.85rem; margin-bottom: 0.8rem; }
+  .chips { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .chips li { padding: 0.45rem 0.85rem; border-radius: 999px; border: 1px dashed rgb(247 181 138 / 0.5); color: var(--text); font-size: 0.88rem; }
+  .work { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.5rem; }
+  .work li { display: grid; grid-template-columns: 90px 1fr; gap: 1rem; align-items: baseline; padding: 0.6rem 0; border-bottom: 1px solid var(--border); }
+  .work .code { font-size: 0.8rem; color: var(--muted); font-variant-numeric: tabular-nums; letter-spacing: 0.04em; }
+  .work a { color: var(--text); text-decoration: none; display: inline-flex; gap: 0.3rem; align-items: center; }
+  .work a:hover { color: var(--orchid); }
+  .beyond { padding-left: 1.1em; }
+  .beyond li + li { margin-top: 0.35rem; }
+  .beyond a { color: var(--text); }
+  .deg-photos { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; margin-top: 1.6rem; }
+  .deg-photos figure { margin: 0; }
+  .deg-photos :global(img) { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 12px; border: 1px solid var(--border); }
+  .deg-photos figcaption { font-size: 0.8rem; color: var(--muted); margin-top: 0.4rem; }
+  @media (max-width: 800px) {
+    .degree { grid-template-columns: 1fr; }
+    .deg-side { flex-direction: row; align-items: center; padding: 1.2rem 1.5rem; }
+    .deg-mark { font-size: 2.6rem; }
+  }
+
+  .int-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-top: 1.5rem; }
+  .int { display: flex; flex-direction: column; gap: 0.9rem; font-weight: 550; }
+  .int :global(svg) { color: #6b3fc4; }
+</style>

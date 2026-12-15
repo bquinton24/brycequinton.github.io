@@ -1,0 +1,233 @@
+---
+import { Image, getImage } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import HikeMap from '../components/HikeMap.astro';
+import WhoopPanel from '../components/WhoopPanel.astro';
+import Lightbox from '../components/Lightbox.astro';
+import { lifts, trainingFrequency, disciplines, gallery, futureModules } from '../data/fitness';
+import heroImg from '../assets/images/personal/IMG_2562.jpg';
+import rugbyImg from '../assets/images/personal/hit.png';
+
+const max = Math.max(...lifts.map((l) => l.lb));
+const total = ['Back Squat', 'Bench Press', 'Deadlift'].reduce((s, n) => s + (lifts.find((l) => l.name === n)?.lb ?? 0), 0);
+const groups = ['Strength', 'Olympic'] as const;
+const galleryFull = await Promise.all(gallery.map((g) => getImage({ src: g.src, width: Math.min(1600, g.src.width), format: 'webp' })));
+---
+<Base title="Fitness" description="Strength training, Olympic weightlifting, rugby, hiking and outdoor adventure: the athletic side of aerospace engineer Bryce Quinton.">
+  <!-- ======================================================== HERO -->
+  <header class="fhero">
+    <div class="fhero-media" aria-hidden="true">
+      <Image src={heroImg} alt="" widths={[600, 1000, 1400]} sizes="(min-width: 900px) 55vw, 100vw" loading="eager" />
+    </div>
+    <div class="container fhero-inner">
+      <span class="eyebrow">Fitness</span>
+      <h1>Built for <span class="grad-text">Performance</span></h1>
+      <p class="lead">
+        I approach training the way I approach engineering: set a target, measure everything, change one variable at a
+        time, and respect the data. Strength, conditioning and time outdoors keep me sharp for everything else.
+      </p>
+      <div class="freq">
+        <span class="freq-num">{trainingFrequency.min}–{trainingFrequency.max}</span>
+        <span class="freq-lbl">training days<br />per week</span>
+        <div class="week" aria-label={`Trains ${trainingFrequency.min} to ${trainingFrequency.max} days per week`}>
+          {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => (
+            <span class:list={['day', { on: i < trainingFrequency.min, maybe: i === trainingFrequency.min }]} aria-hidden="true">{d}</span>
+          ))}
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- =================================================== DISCIPLINES -->
+  <section class="section-tight" aria-labelledby="disc-title">
+    <div class="container">
+      <h2 id="disc-title" class="sr-only">Training focus</h2>
+      <ul class="disc">
+        {disciplines.map((d, i) => (
+          <li data-reveal style={`--d:${(i % 3) * 70}ms`}>
+            <span class="icon-badge"><Icon name={d.icon} /></span>
+            <div><strong>{d.name}</strong><p>{d.text}</p></div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- ====================================================== STRENGTH -->
+  <section class="section strength" aria-labelledby="str-title">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <div>
+          <span class="eyebrow">Strength</span>
+          <h2 id="str-title" class="h2">Personal records</h2>
+          <p>Historical, approximate best lifts. They mark where training has taken me, not today’s maxes.</p>
+        </div>
+        <div class="total card">
+          <span class="k">Squat + bench + deadlift</span>
+          <span class="v">≈ {total.toLocaleString()} <small>lb</small></span>
+        </div>
+      </div>
+
+      <div class="lift-grid">
+        {groups.map((g) => (
+          <div class="lift-col card card-pad" data-reveal>
+            <h3><Icon name={g === 'Strength' ? 'dumbbell' : 'zap'} /> {g === 'Strength' ? 'Strength lifts' : 'Olympic lifts'}</h3>
+            <ul class="bars">
+              {lifts.filter((l) => l.group === g).map((l) => (
+                <li>
+                  <div class="bar-top"><span>{l.name}</span><strong>{l.approx ? '≈ ' : ''}{l.lb} <small>lb</small></strong></div>
+                  <div class="bar" role="img" aria-label={`${l.name}: ${l.approx ? 'approximately ' : ''}${l.lb} pounds`}>
+                    <span style={`--w:${(l.lb / max) * 100}%`}></span>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+      <p class="fine muted">PRs are historical and approximate. Bars are scaled to the heaviest lift (425 lb).</p>
+    </div>
+  </section>
+
+  <!-- ======================================================= RUGBY BAND -->
+  <section class="band" aria-label="Rugby">
+    <Image src={rugbyImg} alt="A tackle in a University of Wisconsin rugby match" widths={[800, 1400]} sizes="100vw" class="band-img" loading="lazy" />
+    <div class="container band-inner" data-reveal>
+      <span class="eyebrow">Wisconsin Rugby · D1A · 2022–2025</span>
+      <p class="band-quote">Around 30 hours a week of training and competition at the top level of collegiate rugby. That’s where I learned discipline under fatigue.</p>
+    </div>
+  </section>
+
+  <!-- ============================================================ MAP -->
+  <section class="section" aria-labelledby="map-title">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <div>
+          <span class="eyebrow">Exploration</span>
+          <h2 id="map-title" class="h2">Hikes & adventures</h2>
+          <p>Select a pin or an entry to see the details. Stats are added only from real trip records, never estimated.</p>
+        </div>
+      </div>
+      <HikeMap />
+    </div>
+  </section>
+
+  <!-- ========================================================== WHOOP -->
+  <section class="section whoop-sec" aria-labelledby="whoop-title">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <div>
+          <span class="eyebrow">Recovery & readiness</span>
+          <h2 id="whoop-title" class="h2">Training analytics</h2>
+          <p>I use WHOOP to track recovery, sleep and strain. This is how I’d share selected trends, with privacy first.</p>
+        </div>
+      </div>
+      <WhoopPanel />
+    </div>
+  </section>
+
+  <!-- ======================================================== GALLERY -->
+  <section class="section" aria-labelledby="gal-title">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <div><span class="eyebrow">Gallery</span><h2 id="gal-title" class="h2">In motion</h2></div>
+      </div>
+      <div class="masonry">
+        {gallery.map((g, i) => (
+          <figure data-reveal style={`--d:${(i % 3) * 70}ms`}>
+            <button type="button" class="gbtn" data-lightbox={galleryFull[i].src} data-caption={g.caption} aria-label={`Enlarge: ${g.alt}`}>
+              <Image src={g.src} alt={g.alt} widths={[360, 600]} sizes="(min-width: 900px) 380px, (min-width: 600px) 50vw, 100vw" loading="lazy" />
+              <span class="gcap">{g.caption}</span>
+            </button>
+          </figure>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= FUTURE -->
+  <section class="paper section-tight" aria-labelledby="next-title">
+    <div class="container">
+      <span class="eyebrow">Coming next</span>
+      <h2 id="next-title" class="h2">More to track</h2>
+      <div class="future">
+        {futureModules.map((f) => (
+          <div class="card card-pad">
+            <Icon name={f.icon} size={22} />
+            <strong>{f.title}</strong>
+            <p>{f.text}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+  <Lightbox />
+</Base>
+
+<style>
+  .fhero { position: relative; isolation: isolate; overflow: hidden; padding: calc(var(--nav-h) + clamp(3rem, 8vw, 6rem)) 0 clamp(3rem, 7vw, 5.5rem); }
+  .fhero-media { position: absolute; inset: 0 0 0 auto; width: 58%; z-index: -2; }
+  .fhero-media :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 60% 40%; filter: saturate(0.8) contrast(1.05); }
+  .fhero::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, var(--bg) 38%, rgb(13 14 28 / 0.75) 55%, rgb(13 14 28 / 0.15) 80%), linear-gradient(0deg, var(--bg), transparent 30%), radial-gradient(40% 60% at 70% 40%, rgb(157 123 255 / 0.25), transparent 70%); }
+  .fhero h1 { font-family: var(--font-serif); font-size: var(--step-5); font-weight: 450; letter-spacing: -0.02em; margin-bottom: 0.4em; }
+  .fhero .lead { max-width: 52ch; }
+  .freq { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; margin-top: 2rem; }
+  .freq-num { font-family: var(--font-serif); font-size: 3.2rem; line-height: 1; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .freq-lbl { font-size: 0.85rem; color: var(--muted); line-height: 1.3; }
+  .week { display: flex; gap: 0.35rem; margin-left: 0.5rem; }
+  .day { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; font-size: 0.72rem; font-weight: 600; border: 1px solid var(--border); color: var(--muted); }
+  .day.on { background: var(--grad-soft); border-color: rgb(197 140 245 / 0.6); color: var(--text); }
+  .day.maybe { border-style: dashed; border-color: rgb(197 140 245 / 0.6); color: var(--text-2); }
+  @media (max-width: 860px) {
+    .fhero-media { width: 100%; opacity: 0.35; }
+    .fhero::before { background: linear-gradient(0deg, var(--bg), rgb(13 14 28 / 0.55)); }
+  }
+
+  .disc { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 1.2rem 2rem; }
+  .disc li { display: flex; gap: 1rem; align-items: flex-start; }
+  .disc p { margin: 0.2rem 0 0; color: var(--muted); font-size: 0.92rem; }
+
+  .strength { background: linear-gradient(180deg, var(--bg), var(--bg-2)); border-top: 1px solid var(--border); }
+  .total { padding: 1rem 1.4rem; display: flex; flex-direction: column; box-shadow: var(--shadow-glow); border-color: rgb(197 140 245 / 0.4); }
+  .total .k { font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+  .total .v { font-family: var(--font-serif); font-size: 2.2rem; line-height: 1.15; }
+  .total small, .bar-top small { font-family: var(--font-sans); font-size: 0.8rem; color: var(--muted); }
+  .lift-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
+  .lift-col h3 { display: flex; gap: 0.6rem; align-items: center; font-size: 1.05rem; font-weight: 600; margin: 0 0 1.3rem; }
+  .lift-col h3 :global(svg) { color: var(--orchid); }
+  .bars { list-style: none; padding: 0; margin: 0; display: grid; gap: 1.15rem; }
+  .bar-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.45rem; }
+  .bar-top span { color: var(--text-2); }
+  .bar-top strong { font-family: var(--font-serif); font-size: 1.5rem; font-weight: 500; }
+  .bar { height: 10px; border-radius: 999px; background: rgb(255 255 255 / 0.07); overflow: hidden; }
+  .bar span { display: block; height: 100%; width: var(--w); border-radius: inherit; background: var(--grad); box-shadow: 0 0 16px rgb(197 140 245 / 0.45); }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .lift-col .bar span { width: 0; transition: width 1.4s var(--ease) 0.2s; }
+    :global(.js) .lift-col.is-visible .bar span { width: var(--w); }
+  }
+  .fine { font-size: 0.82rem; margin-top: 1rem; }
+  @media (max-width: 800px) { .lift-grid { grid-template-columns: 1fr; } }
+
+  .band { position: relative; isolation: isolate; min-height: 440px; display: flex; align-items: flex-end; overflow: hidden; }
+  .band :global(.band-img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; z-index: -2; }
+  .band::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, rgb(13 14 28 / 0.95) 5%, rgb(13 14 28 / 0.35) 60%, rgb(13 14 28 / 0.6)); }
+  .band-inner { padding-block: 3rem; }
+  .band-quote { font-family: var(--font-serif); font-size: var(--step-3); line-height: 1.2; max-width: 26ch; margin: 0; }
+
+  .whoop-sec { background: var(--bg-2); border-block: 1px solid var(--border); }
+
+  .masonry { columns: 3 280px; column-gap: 1rem; }
+  .masonry figure { margin: 0 0 1rem; break-inside: avoid; }
+  .gbtn { position: relative; display: block; width: 100%; padding: 0; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; cursor: zoom-in; background: var(--bg-3); }
+  .gbtn :global(img) { width: 100%; height: auto; transition: transform 0.8s var(--ease), filter 0.5s; }
+  .gbtn:hover :global(img) { transform: scale(1.04); }
+  .gcap { position: absolute; left: 0; right: 0; bottom: 0; padding: 2rem 1rem 0.8rem; text-align: left; font-size: 0.86rem; font-weight: 550; background: linear-gradient(0deg, rgb(13 14 28 / 0.85), transparent); opacity: 0; transform: translateY(8px); transition: opacity 0.35s, transform 0.35s var(--ease); }
+  .gbtn:hover .gcap, .gbtn:focus-visible .gcap { opacity: 1; transform: none; }
+  @media (hover: none) { .gcap { opacity: 1; transform: none; } }
+
+  .future { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem; margin-top: 1.5rem; }
+  .future .card { display: flex; flex-direction: column; gap: 0.5rem; }
+  .future :global(svg) { color: #6b3fc4; }
+  .future p { margin: 0; color: var(--ink-2); font-size: 0.92rem; }
+</style>

@@ -1,0 +1,27 @@
+---
+import { Image, getImage } from 'astro:assets';
+import type { Figure as Fig } from '../data/projects';
+interface Props { fig: Fig; sizes?: string; class?: string }
+const { fig, sizes = '(min-width: 900px) 760px, 100vw', class: cls } = Astro.props;
+const full = await getImage({ src: fig.src, width: Math.min(fig.src.width, 1800), format: 'webp' });
+---
+<figure class:list={['fig', { 'is-light': fig.light, 'is-wide': fig.wide }, cls]}>
+  <button type="button" class="fig-btn" data-lightbox={full.src} data-caption={fig.caption ?? fig.alt} aria-label={`Enlarge image: ${fig.alt}`}>
+    <Image src={fig.src} alt={fig.alt} widths={[400, 700, 1000, 1400].filter((w) => w <= fig.src.width).concat(fig.src.width < 400 ? [fig.src.width] : [])} sizes={sizes} loading="lazy" />
+  </button>
+  {fig.caption && <figcaption set:html={fig.caption} />}
+</figure>
+
+<style>
+  .fig { margin: 0; }
+  .fig-btn {
+    display: block; width: 100%; padding: 0; border: 1px solid var(--border); border-radius: var(--radius-sm);
+    overflow: hidden; background: var(--bg-3); cursor: zoom-in; transition: border-color 0.3s, transform 0.4s var(--ease);
+  }
+  .fig-btn:hover { border-color: rgb(197 140 245 / 0.5); }
+  .fig-btn :global(img) { width: 100%; height: auto; transition: transform 0.6s var(--ease); }
+  .fig-btn:hover :global(img) { transform: scale(1.015); }
+  .is-light .fig-btn { background: #fbfaff; padding: clamp(0.5rem, 2vw, 1.1rem); }
+  .is-light .fig-btn :global(img) { mix-blend-mode: multiply; }
+  figcaption { font-size: 0.86rem; color: var(--muted); margin-top: 0.65rem; line-height: 1.5; }
+</style>

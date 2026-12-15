@@ -1,0 +1,284 @@
+---
+import { Image, getImage } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import Figure from '../../components/Figure.astro';
+import Lightbox from '../../components/Lightbox.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import TvcStateMachine from '../../components/TvcStateMachine.astro';
+import { projects, getProject, type Project } from '../../data/projects';
+import { tex } from '../../lib/math';
+
+export function getStaticPaths() {
+  return projects.map((p) => ({ params: { slug: p.slug }, props: { project: p } }));
+}
+interface Props { project: Project }
+const { project: p } = Astro.props;
+
+const toc = [
+  ['overview', 'Overview', true],
+  ['problem', 'Engineering problem', p.problem],
+  ['objectives', 'Design objectives', p.objectives],
+  ['approach', 'Technical approach', p.approach],
+  ['stack', 'Hardware & software', p.hardware || p.software],
+  ['equations', 'Key equations', p.equations],
+  ['results', 'Results', p.results],
+  ['lessons', 'Lessons learned', p.lessons],
+  ['gallery', 'Gallery', p.gallery],
+  ['docs', 'Documentation', p.docs],
+].filter(([, , v]) => v && (!Array.isArray(v) || v.length)) as [string, string, unknown][];
+
+const related = (p.related ?? []).map(getProject).filter(Boolean) as Project[];
+const og = await getImage({ src: p.cover.src, width: 1200, height: 630, fit: 'cover', format: 'jpg' });
+const statusClass = p.status === 'In development' ? 'is-ongoing' : 'is-complete';
+---
+<Base title={p.title} description={p.summary} image={og.src} type="article">
+  <article class="project">
+    <header class="phero">
+      <div class="phero-glow" aria-hidden="true"></div>
+      <div class="container phero-grid">
+        <div class="phero-copy">
+          <a class="back" href="/projects/"><Icon name="arrow-left" size={16} /> All projects</a>
+          <ul class="tags cats" aria-label="Categories">
+            {p.categories.map((c) => <li class="tag">{c}</li>)}
+          </ul>
+          <h1>{p.title}</h1>
+          <p class="lead">{p.subtitle}</p>
+          <dl class="meta">
+            <div><dt>Status</dt><dd><span class:list={['pill pill-dot', statusClass]}>{p.status}</span></dd></div>
+            {p.period && <div><dt>Timeline</dt><dd>{p.period}</dd></div>}
+            <div><dt>Role</dt><dd>{p.role}</dd></div>
+          </dl>
+        </div>
+        <div class:list={['phero-media', { 'is-light': p.cover.light }]}>
+          <Image src={p.cover.src} alt={p.cover.alt} widths={[480, 760, 1100]} sizes="(min-width: 960px) 46vw, 100vw" loading="eager" fetchpriority="high" />
+        </div>
+      </div>
+    </header>
+
+    {p.facts && (
+      <div class="container">
+        <dl class="facts" data-reveal>
+          {p.facts.map((f) => <div><dt>{f.label}</dt><dd>{f.value}</dd></div>)}
+        </dl>
+      </div>
+    )}
+
+    <div class="container body-grid">
+      <nav class="toc" aria-label="On this page">
+        <span class="eyebrow">On this page</span>
+        <ol>{toc.map(([id, label]) => <li><a href={`#${id}`}>{label}</a></li>)}</ol>
+      </nav>
+
+      <div class="content prose">
+        {p.statusNote && (
+          <p class="callout"><strong>Status:</strong> {p.statusNote}</p>
+        )}
+
+        <section id="overview" aria-labelledby="h-overview">
+          <h2 id="h-overview">Overview</h2>
+          {p.overview.map((t) => <p set:html={t} />)}
+        </section>
+
+        {p.problem && (
+          <section id="problem" aria-labelledby="h-problem">
+            <h2 id="h-problem">The engineering problem</h2>
+            {p.problem.map((t) => <p set:html={t} />)}
+          </section>
+        )}
+
+        {p.objectives && (
+          <section id="objectives" aria-labelledby="h-objectives">
+            <h2 id="h-objectives">Design objectives</h2>
+            <ul class="checks">{p.objectives.map((o) => <li><Icon name="check" size={16} /><span set:html={o} /></li>)}</ul>
+          </section>
+        )}
+
+        {p.approach && (
+          <section id="approach" aria-labelledby="h-approach">
+            <h2 id="h-approach">Technical approach</h2>
+            {p.approach.map((s) => (
+              <div class="step">
+                <h3>{s.heading}</h3>
+                {s.body.map((t) => <p set:html={t} />)}
+                {s.list && <ul>{s.list.map((l) => <li set:html={l} />)}</ul>}
+                {s.figures && (
+                  <div class:list={['figs', { single: s.figures.length === 1 }]}>
+                    {s.figures.map((f) => <Figure fig={f} sizes={s.figures!.length === 1 || f.wide ? '(min-width: 900px) 760px, 100vw' : '(min-width: 900px) 380px, 100vw'} />)}
+                  </div>
+                )}
+              </div>
+            ))}
+            {p.diagram === 'tvc-state-machine' && <TvcStateMachine />}
+          </section>
+        )}
+
+        {(p.hardware || p.software) && (
+          <section id="stack" aria-labelledby="h-stack">
+            <h2 id="h-stack">Hardware & software</h2>
+            <div class="stack-grid">
+              {p.hardware && (
+                <div class="card card-pad"><h3><Icon name="cpu" /> Hardware</h3><ul>{p.hardware.map((h) => <li>{h}</li>)}</ul></div>
+              )}
+              {p.software && (
+                <div class="card card-pad"><h3><Icon name="code" /> Software & tools</h3><ul>{p.software.map((h) => <li>{h}</li>)}</ul></div>
+              )}
+            </div>
+          </section>
+        )}
+
+        {p.equations && (
+          <section id="equations" aria-labelledby="h-eq">
+            <h2 id="h-eq">Key equations</h2>
+            <div class="eqs">
+              {p.equations.map((e) => (
+                <div class="eq card">
+                  <span class="eq-label">{e.label}</span>
+                  <div class="eq-math" set:html={tex(e.tex)} />
+                  {e.note && <span class="eq-note" set:html={e.note} />}
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {p.results && (
+          <section id="results" aria-labelledby="h-results">
+            <h2 id="h-results">Results</h2>
+            <ul class="results">{p.results.map((r) => <li set:html={r} />)}</ul>
+          </section>
+        )}
+
+        {p.lessons && (
+          <section id="lessons" aria-labelledby="h-lessons">
+            <h2 id="h-lessons">Lessons learned</h2>
+            {p.lessons.map((l) => <blockquote class="lesson" set:html={l} />)}
+          </section>
+        )}
+
+        {p.gallery && (
+          <section id="gallery" aria-labelledby="h-gallery">
+            <h2 id="h-gallery">Gallery</h2>
+            <div class="gallery">
+              {p.gallery.map((f) => <Figure fig={f} class={f.wide ? 'span2' : ''} sizes="(min-width: 900px) 380px, 100vw" />)}
+            </div>
+          </section>
+        )}
+
+        {p.docs && (
+          <section id="docs" aria-labelledby="h-docs">
+            <h2 id="h-docs">Supporting documentation</h2>
+            <ul class="docs">
+              {p.docs.map((d) => (
+                <li>
+                  <a href={d.href} target="_blank" rel="noopener" class="doc card card-hover">
+                    <span class="icon-badge"><Icon name="file" /></span>
+                    <span><strong>{d.label}</strong>{d.note && <span class="muted">{d.note}</span>}</span>
+                    <Icon name="arrow-up-right" size={18} />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </div>
+    </div>
+
+    {related.length > 0 && (
+      <section class="section related" aria-labelledby="h-related">
+        <div class="container">
+          <div class="section-head"><div><span class="eyebrow">Keep exploring</span><h2 id="h-related" class="h2">Related projects</h2></div>
+            <a class="link-arrow" href="/projects/">All projects <Icon name="arrow-right" size={16} /></a></div>
+          <div class="grid related-grid">{related.map((r, i) => <ProjectCard project={r} delay={i * 90} />)}</div>
+        </div>
+      </section>
+    )}
+  </article>
+  <Lightbox />
+</Base>
+
+<style>
+  .phero { position: relative; isolation: isolate; padding: calc(var(--nav-h) + clamp(2rem, 5vw, 4rem)) 0 clamp(2rem, 4vw, 3rem); overflow: hidden; }
+  .phero-glow { position: absolute; inset: 0; z-index: -1; background: radial-gradient(50% 70% at 80% 20%, rgb(157 123 255 / 0.22), transparent 70%), radial-gradient(40% 50% at 0% 100%, rgb(247 181 138 / 0.08), transparent 70%); }
+  .phero-grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: clamp(2rem, 5vw, 4.5rem); align-items: center; }
+  .back { display: inline-flex; align-items: center; gap: 0.4rem; text-decoration: none; color: var(--muted); font-size: 0.9rem; margin-bottom: 1.4rem; }
+  .back:hover { color: var(--text); }
+  .back:hover :global(svg) { transform: translateX(-3px); }
+  .back :global(svg) { transition: transform 0.25s var(--ease); }
+  .cats { margin-bottom: 1rem; }
+  h1 { font-family: var(--font-serif); font-size: var(--step-5); font-weight: 450; letter-spacing: -0.02em; margin-bottom: 0.4em; text-wrap: balance; }
+  .phero .lead { max-width: 56ch; }
+  .meta { display: flex; flex-wrap: wrap; gap: 1.2rem 2.2rem; margin: 1.8rem 0 0; }
+  .meta dt { font-size: 0.72rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.3rem; }
+  .meta dd { margin: 0; font-size: 0.94rem; font-weight: 500; }
+  .phero-media { border-radius: var(--radius-lg); overflow: hidden; border: 1px solid var(--border); box-shadow: var(--shadow); aspect-ratio: 4 / 3; background: var(--bg-3); }
+  .phero-media :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .phero-media.is-light { background: radial-gradient(120% 120% at 30% 20%, #fbf9ff, #e2d9f1 70%, #cdbfe6); }
+  .phero-media.is-light :global(img) { object-fit: contain; padding: 6%; mix-blend-mode: multiply; }
+
+  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1px; margin: 0 0 1rem; background: var(--border); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+  .facts > div { background: var(--bg-2); padding: 1.1rem 1.3rem; }
+  .facts dt { font-size: 0.74rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+  .facts dd { margin: 0.25rem 0 0; font-family: var(--font-serif); font-size: 1.45rem; }
+
+  .body-grid { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: clamp(2rem, 5vw, 4.5rem); padding-block: clamp(2rem, 5vw, 3.5rem) clamp(3rem, 6vw, 5rem); }
+  .toc { position: sticky; top: calc(var(--nav-h) + 1.5rem); align-self: start; }
+  .toc ol { list-style: none; padding: 0; margin: 0; border-left: 1px solid var(--border); }
+  .toc a { display: block; padding: 0.35rem 0 0.35rem 1rem; margin-left: -1px; border-left: 2px solid transparent; text-decoration: none; color: var(--muted); font-size: 0.9rem; transition: color 0.2s, border-color 0.2s; }
+  .toc a:hover { color: var(--text); }
+  .toc a[aria-current='true'] { color: var(--text); border-left-color: var(--orchid); }
+  .content { min-width: 0; }
+  .content > section:first-of-type h2, .content > .callout + section h2 { margin-top: 0.5em; }
+  .content section { scroll-margin-top: calc(var(--nav-h) + 1rem); }
+  .callout { margin-bottom: 1.5rem; }
+  .step { margin-bottom: 2rem; }
+  .figs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem; margin: 1.5rem 0 0.5rem; }
+  .figs.single { grid-template-columns: 1fr; }
+  .figs :global(.is-wide) { grid-column: 1 / -1; }
+  .checks { list-style: none; padding: 0; display: grid; gap: 0.6rem; }
+  .checks li { display: flex; gap: 0.75rem; align-items: flex-start; }
+  .checks :global(svg) { flex: none; margin-top: 0.3rem; color: var(--success); }
+  .stack-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
+  .stack-grid h3 { display: flex; gap: 0.6rem; align-items: center; margin-top: 0; font-size: 1.02rem; }
+  .stack-grid ul { margin: 0; font-size: 0.93rem; }
+  .eqs { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; }
+  .eq { padding: 1.1rem 1.25rem; display: flex; flex-direction: column; gap: 0.6rem; box-shadow: none; }
+  .eq-label { font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  .eq-math { color: var(--text); font-size: 1.15rem; overflow-x: auto; overflow-y: hidden; padding-block: 0.2rem; scrollbar-width: thin; }
+  .eq-math :global(math) { font-size: 1.15em; }
+  .eq-note { font-size: 0.84rem; color: var(--muted); }
+  .results { padding-left: 1.1em; }
+  .results li::marker { color: var(--orchid); }
+  .lesson { margin: 0 0 1rem; padding: 1rem 1.3rem; border-left: 3px solid; border-image: var(--grad) 1; background: var(--surface); font-family: var(--font-serif); font-size: 1.12rem; color: var(--text); line-height: 1.55; }
+  .gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem; }
+  .gallery :global(.span2) { grid-column: 1 / -1; }
+  .docs { list-style: none; padding: 0; display: grid; gap: 0.8rem; }
+  .doc { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 1rem; padding: 1rem 1.2rem; text-decoration: none; box-shadow: none; }
+  .doc strong { display: block; color: var(--text); }
+  .doc .muted { font-size: 0.86rem; }
+  .related { background: var(--bg-2); border-top: 1px solid var(--border); }
+  .related-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
+
+  @media (max-width: 959px) {
+    .phero-grid { grid-template-columns: 1fr; }
+    .phero-media { order: -1; aspect-ratio: 16 / 10; }
+    .body-grid { grid-template-columns: 1fr; }
+    .toc { display: none; }
+  }
+  @media (max-width: 640px) {
+    .figs, .gallery { grid-template-columns: 1fr; }
+  }
+</style>
+
+<script>
+  // Highlight the current section in the table of contents.
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('.toc a')];
+  const map = new Map(links.map((a) => [a.hash.slice(1), a]));
+  const io = new IntersectionObserver((es) => {
+    for (const e of es) if (e.isIntersecting) {
+      links.forEach((l) => l.removeAttribute('aria-current'));
+      map.get(e.target.id)?.setAttribute('aria-current', 'true');
+    }
+  }, { rootMargin: '-30% 0px -60% 0px' });
+  map.forEach((_, id) => { const el = document.getElementById(id); if (el) io.observe(el); });
+</script>

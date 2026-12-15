@@ -1,0 +1,204 @@
+---
+/**
+ * WHOOP-style analytics, gated for privacy.
+ * mode "illustrative" → deterministic SAMPLE data generated at build time, labeled as such.
+ * mode "snapshot" + approved → shows reviewed, aggregated values from src/data/whoop.json.
+ * There is no live API connection and no token anywhere in the client.
+ */
+import Icon from './Icon.astro';
+import cfg from '../data/whoop.json';
+
+type Key = 'recovery' | 'hrv' | 'rhr' | 'sleep_performance' | 'sleep_hours' | 'strain';
+const meta: Record<Key, { label: string; unit: string; icon: 'heart' | 'activity' | 'sleep' | 'flame' | 'timer' | 'gauge'; lo: number; hi: number; dp: number; color: string; better: 'up' | 'down' }> = {
+  recovery: { label: 'Recovery', unit: '%', icon: 'gauge', lo: 35, hi: 95, dp: 0, color: '#7ee0b5', better: 'up' },
+  hrv: { label: 'Heart rate variability', unit: 'ms', icon: 'activity', lo: 55, hi: 105, dp: 0, color: '#c58cf5', better: 'up' },
+  rhr: { label: 'Resting heart rate', unit: 'bpm', icon: 'heart', lo: 44, hi: 54, dp: 0, color: '#f29ac4', better: 'down' },
+  sleep_performance: { label: 'Sleep performance', unit: '%', icon: 'sleep', lo: 70, hi: 98, dp: 0, color: '#9d7bff', better: 'up' },
+  sleep_hours: { label: 'Sleep duration', unit: 'h', icon: 'timer', lo: 6.4, hi: 8.6, dp: 1, color: '#8fb8ff', better: 'up' },
+  strain: { label: 'Day strain', unit: '', icon: 'flame', lo: 9, hi: 18.5, dp: 1, color: '#f7b58a', better: 'up' },
+};
+
+const approved = cfg.mode === 'snapshot' && cfg.approved === true && cfg.snapshot;
+const DAYS = 30;
+
+// Deterministic pseudo-random sample series (mulberry32) — clearly NOT real data.
+function rng(seed: number) {
+  return () => {
+    seed |= 0; seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function sample(k: Key, seed: number) {
+  const m = meta[k]; const r = rng(seed); const out: number[] = [];
+  let v = (m.lo + m.hi) / 2;
+  for (let i = 0; i < DAYS; i++) {
+    const weekly = Math.sin((i / 7) * Math.PI * 2) * (m.hi - m.lo) * 0.12;
+    v = v * 0.55 + ((m.lo + m.hi) / 2 + weekly + (r() - 0.5) * (m.hi - m.lo) * 0.8) * 0.45;
+    out.push(Math.min(m.hi, Math.max(m.lo, v)));
+  }
+  return out;
+}
+
+const keys = (cfg.show as Key[]).filter((k) => k in meta);
+const series = Object.fromEntries(
+  keys.map((k, i) => [k, approved ? ((cfg.snapshot as any)[k] as number[]) : sample(k, 1337 + i * 97)]),
+) as Record<Key, number[]>;
+
+const fmt = (k: Key, v: number) => v.toFixed(meta[k].dp);
+const avg = (a: number[]) => a.reduce((s, x) => s + x, 0) / a.length;
+
+function spark(k: Key, w = 220, h = 54) {
+  const d = series[k]; const m = meta[k];
+  const x = (i: number) => (i / (d.length - 1)) * w;
+  const y = (v: number) => h - 4 - ((v - m.lo) / (m.hi - m.lo)) * (h - 8);
+  const line = d.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(' ');
+  return { line, area: `${line} L${w} ${h} L0 ${h} Z`, w, h };
+}
+
+function big(k: Key) {
+  const W = 760, H = 260, P = { l: 40, r: 12, t: 16, b: 28 };
+  const d = series[k]; const m = meta[k];
+  const iw = W - P.l - P.r, ih = H - P.t - P.b;
+  const x = (i: number) => P.l + (i / (d.length - 1)) * iw;
+  const y = (v: number) => P.t + ih - ((v - m.lo) / (m.hi - m.lo)) * ih;
+  const line = d.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(' ');
+  const ticks = [0, 0.5, 1].map((t) => m.lo + t * (m.hi - m.lo));
+  const pts = d.map((v, i) => ({ cx: x(i), cy: y(v), v: fmt(k, v), day: i + 1 }));
+  return { W, H, P, line, area: `${line} L${x(d.length - 1)} ${P.t + ih} L${P.l} ${P.t + ih} Z`, ticks: ticks.map((t) => ({ y: y(t), label: fmt(k, t) })), pts };
+}
+const mainKeys = keys.filter((k) => ['recovery', 'hrv', 'sleep_hours', 'strain'].includes(k));
+---
+<div class="whoop">
+  {!approved && (
+    <div class="banner" role="note">
+      <Icon name="lock" size={18} />
+      <p>
+        <strong>Illustrative data only.</strong> These cards show how WHOOP metrics could be displayed. The numbers are
+        generated samples, <em>not</em> my real health data. Publishing real metrics is opt-in: they appear here only after
+        I review and explicitly approve an aggregated snapshot. There is no live account connection.
+      </p>
+    </div>
+  )}
+
+  <div class="cards">
+    {keys.map((k) => {
+      const s = spark(k); const m = meta[k]; const a = avg(series[k]);
+      const last7 = avg(series[k].slice(-7)); const prev7 = avg(series[k].slice(-14, -7));
+      const delta = last7 - prev7; const good = m.better === 'up' ? delta >= 0 : delta <= 0;
+      return (
+        <div class="mcard card" style={`--mc:${m.color}`} data-reveal>
+          <div class="mtop"><span class="micon"><Icon name={m.icon} size={18} /></span><span class="mlabel">{m.label}</span></div>
+          <div class="mval">{fmt(k, a)}<span>{m.unit}</span></div>
+          <div class="msub">30-day avg · <span class:list={['delta', { good }]}>{delta >= 0 ? '▲' : '▼'} {Math.abs(delta).toFixed(m.dp || 1)} wk/wk</span></div>
+          <svg viewBox={`0 0 ${s.w} ${s.h}`} class="spark" aria-hidden="true" preserveAspectRatio="none">
+            <path d={s.area} class="area" /><path d={s.line} class="ln" />
+          </svg>
+          {!approved && <span class="sample-tag">Sample</span>}
+        </div>
+      );
+    })}
+  </div>
+
+  <div class="chart card" data-whoop-chart>
+    <div class="chart-head">
+      <div>
+        <span class="eyebrow">{approved ? 'Snapshot' : 'Illustrative · 30 days'}</span>
+        <h3 class="h3">Trends</h3>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Metric">
+        {mainKeys.map((k, i) => (
+          <button type="button" role="tab" aria-selected={i === 0 ? 'true' : 'false'} aria-controls={`wc-${k}`} id={`wt-${k}`} tabindex={i === 0 ? 0 : -1} data-tab={k}>
+            {meta[k].label.replace('Heart rate variability', 'HRV').replace('Sleep duration', 'Sleep')}
+          </button>
+        ))}
+      </div>
+    </div>
+    {mainKeys.map((k, i) => {
+      const g = big(k); const m = meta[k];
+      return (
+        <div role="tabpanel" id={`wc-${k}`} aria-labelledby={`wt-${k}`} hidden={i !== 0} class="panel" style={`--mc:${m.color}`}>
+          <svg viewBox={`0 0 ${g.W} ${g.H}`} class="big" role="img" aria-label={`${approved ? '' : 'Sample '}${m.label} over 30 days`}>
+            <defs>
+              <linearGradient id={`fill-${k}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color={m.color} stop-opacity="0.35" /><stop offset="1" stop-color={m.color} stop-opacity="0" /></linearGradient>
+            </defs>
+            {g.ticks.map((t) => (
+              <g><line x1={g.P.l} x2={g.W - g.P.r} y1={t.y} y2={t.y} class="grid" /><text x={g.P.l - 8} y={t.y + 4} class="tick">{t.label}</text></g>
+            ))}
+            <text x={g.P.l} y={g.H - 6} class="tick start">Day 1</text>
+            <text x={g.W - g.P.r} y={g.H - 6} class="tick end">Day 30</text>
+            <path d={g.area} fill={`url(#fill-${k})`} />
+            <path d={g.line} class="bl" />
+            {g.pts.map((p) => (
+              <circle cx={p.cx} cy={p.cy} r="9" class="hit" data-tip={`Day ${p.day}: ${p.v}${m.unit ? ' ' + m.unit : ''}`}>
+                <title>{`Day ${p.day}: ${p.v}${m.unit ? ' ' + m.unit : ''}`}</title>
+              </circle>
+            ))}
+            {!approved && <text x={g.W / 2} y={g.H / 2 + 14} class="watermark">SAMPLE DATA</text>}
+          </svg>
+        </div>
+      );
+    })}
+    <p class="tip" aria-hidden="true" data-tip-out></p>
+  </div>
+</div>
+
+<style>
+  .banner { display: flex; gap: 0.8rem; align-items: flex-start; padding: 1rem 1.2rem; border-radius: 14px; margin-bottom: 1.2rem; border: 1px dashed rgb(245 199 110 / 0.55); background: rgb(245 199 110 / 0.07); color: var(--text-2); font-size: 0.92rem; }
+  .banner :global(svg) { color: var(--warn); flex: none; margin-top: 0.15rem; }
+  .banner p { margin: 0; }
+  .banner strong { color: var(--warn); }
+  .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-bottom: 1rem; }
+  @media (max-width: 900px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 520px) { .cards { grid-template-columns: 1fr; } }
+  .mcard { padding: 1.1rem 1.2rem 0; position: relative; display: flex; flex-direction: column; gap: 0.25rem; box-shadow: none; }
+  .mtop { display: flex; gap: 0.55rem; align-items: center; padding-right: 4.2rem; }
+  .micon { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; background: color-mix(in srgb, var(--mc) 18%, transparent); color: var(--mc); }
+  .mlabel { font-size: 0.85rem; color: var(--text-2); font-weight: 550; }
+  .mval { font-family: var(--font-serif); font-size: 2.3rem; line-height: 1.1; margin-top: 0.4rem; }
+  .mval span { font-family: var(--font-sans); font-size: 0.95rem; color: var(--muted); margin-left: 0.2rem; }
+  .msub { font-size: 0.78rem; color: var(--muted); }
+  .delta { color: #ff9aa8; }
+  .delta.good { color: var(--success); }
+  .spark { width: calc(100% + 2.4rem); margin: 0.6rem -1.2rem 0; height: 54px; display: block; }
+  .spark .ln { fill: none; stroke: var(--mc); stroke-width: 2; vector-effect: non-scaling-stroke; }
+  .spark .area { fill: color-mix(in srgb, var(--mc) 16%, transparent); }
+  .sample-tag { position: absolute; top: 0.9rem; right: 0.9rem; font-size: 0.64rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--warn); border: 1px solid rgb(245 199 110 / 0.4); border-radius: 6px; padding: 0.1rem 0.4rem; }
+
+  .chart { padding: clamp(1.1rem, 2.5vw, 1.6rem); box-shadow: none; position: relative; }
+  .chart-head { display: flex; justify-content: space-between; align-items: end; gap: 1rem; flex-wrap: wrap; margin-bottom: 0.8rem; }
+  .chart-head .h3 { margin: 0; }
+  .tabs { display: flex; gap: 0.3rem; padding: 0.25rem; border-radius: 12px; background: rgb(0 0 0 / 0.25); border: 1px solid var(--border); }
+  .tabs button { border: 0; background: transparent; color: var(--muted); padding: 0.45rem 0.8rem; border-radius: 9px; cursor: pointer; font-size: 0.86rem; font-weight: 550; }
+  .tabs button[aria-selected='true'] { background: var(--surface-2); color: var(--text); }
+  .big { width: 100%; height: auto; display: block; }
+  .big .grid { stroke: rgb(255 255 255 / 0.07); }
+  .big .tick { fill: var(--muted); font-size: 11px; text-anchor: end; font-family: var(--font-sans); }
+  .big .tick.start { text-anchor: start; }
+  .big .bl { fill: none; stroke: var(--mc); stroke-width: 2.4; stroke-linejoin: round; }
+  .big .hit { fill: transparent; cursor: crosshair; }
+  .big .hit:hover, .big .hit:focus { fill: var(--mc); r: 5; outline: none; }
+  .big .watermark { fill: rgb(255 255 255 / 0.06); font-size: 56px; font-weight: 800; letter-spacing: 0.2em; text-anchor: middle; font-family: var(--font-sans); pointer-events: none; }
+  .tip { min-height: 1.4em; margin: 0.4rem 0 0; font-size: 0.86rem; color: var(--text-2); font-variant-numeric: tabular-nums; }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-whoop-chart]').forEach((root) => {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const out = root.querySelector<HTMLElement>('[data-tip-out]')!;
+    const select = (t: HTMLButtonElement) => tabs.forEach((x) => {
+      const on = x === t; x.setAttribute('aria-selected', String(on)); x.tabIndex = on ? 0 : -1;
+      root.querySelector<HTMLElement>(`#${x.getAttribute('aria-controls')}`)!.hidden = !on;
+    });
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => select(t));
+      t.addEventListener('keydown', (e) => {
+        const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (d) { e.preventDefault(); const n = tabs[(i + d + tabs.length) % tabs.length]; n.focus(); select(n); }
+      });
+    });
+    root.addEventListener('pointerover', (e) => { const c = (e.target as Element).closest('[data-tip]'); if (c) out.textContent = c.getAttribute('data-tip'); });
+    root.addEventListener('focusin', (e) => { const c = (e.target as Element).closest('[data-tip]'); if (c) out.textContent = c.getAttribute('data-tip'); });
+  });
+</script>
